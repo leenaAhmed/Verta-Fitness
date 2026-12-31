@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { exercisesApi } from '../../api/endpoints'
 import { useApi } from '../../hooks/useApi'
-import type { FilterValues } from './filters'
+import { NO_EQUIPMENT, type FilterValues } from './filters'
 
 export default function ExerciseFiltersBar({
   value,
@@ -42,7 +42,7 @@ export default function ExerciseFiltersBar({
       />
       {select('bodyPart', 'Body part', options?.bodyParts)}
       {select('target', 'Muscle', options?.targets)}
-      {select('equipment', 'Equipment', options?.equipment, <option value="none">none (at home)</option>)}
+      {select('equipment', 'Equipment', options?.equipment, <option value={NO_EQUIPMENT}>none (at home)</option>)}
     </div>
   )
 }

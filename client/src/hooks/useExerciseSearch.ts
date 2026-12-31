@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { errorMessage } from '../api/client'
 import { exercisesApi, type ExerciseQuery } from '../api/endpoints'
 import type { ExerciseSummary } from '../types'
@@ -12,9 +12,11 @@ export function useExerciseSearch(filters: Omit<ExerciseQuery, 'limit' | 'offset
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const key = JSON.stringify(filters)
+  const latestKey = useRef(key)
 
   useEffect(() => {
     let cancelled = false
+    latestKey.current = key
     setLoading(true)
     const timer = setTimeout(() => {
       exercisesApi
@@ -39,12 +41,14 @@ export function useExerciseSearch(filters: Omit<ExerciseQuery, 'limit' | 'offset
     setLoading(true)
     try {
       const res = await exercisesApi.list({ ...filters, limit: PAGE_SIZE, offset: items.length })
+      if (latestKey.current !== key) return // the search changed meanwhile
       setItems((prev) => [...prev, ...res.items])
       setTotal(res.total)
+      setError(null)
     } catch (err) {
-      setError(errorMessage(err))
+      if (latestKey.current === key) setError(errorMessage(err))
     } finally {
-      setLoading(false)
+      if (latestKey.current === key) setLoading(false)
     }
   }
 

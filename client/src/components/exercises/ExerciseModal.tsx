@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { exercisesApi } from '../../api/endpoints'
+import { exercisesApi, workoutsApi } from '../../api/endpoints'
 import { useApi } from '../../hooks/useApi'
+import { formatSet } from '../../utils/format'
+import BodyMap from '../BodyMap'
 import Modal, { Lightbox } from '../Modal'
 import Spinner from '../Spinner'
 import ExerciseMedia from './ExerciseMedia'
@@ -19,6 +21,11 @@ export default function ExerciseModal({ exerciseId, onClose, notes, footer }: Pr
     () => (exerciseId ? exercisesApi.get(exerciseId) : Promise.resolve(undefined)),
     [exerciseId],
   )
+  const { data: history } = useApi(
+    () => (exerciseId ? workoutsApi.history([exerciseId]) : Promise.resolve(undefined)),
+    [exerciseId],
+  )
+  const best = exerciseId ? history?.[exerciseId]?.best : null
   const [zoomed, setZoomed] = useState(false)
   const current = exercise && exercise.id === exerciseId ? exercise : undefined
 
@@ -28,34 +35,35 @@ export default function ExerciseModal({ exerciseId, onClose, notes, footer }: Pr
       {!current && !error && <Spinner />}
       {current && (
         <div className="exercise-detail">
-          <div className="stack-sm">
-            <button
-              type="button"
-              className="media-button"
-              onClick={() => setZoomed(true)}
-              aria-label="Show animation full size"
-            >
-              <div className="thumb">
-                <ExerciseMedia src={current.gifUrl} alt={`How to do ${current.name}`} />
-              </div>
-            </button>
-            <p className="muted small">Tap the animation to see it full size.</p>
-          </div>
+          <button
+            type="button"
+            className="media-button detail-media"
+            onClick={() => setZoomed(true)}
+            aria-label="Show animation full size"
+            // The still picture shows until the animation has loaded.
+            style={{ backgroundImage: `url("${current.imageUrl}")` }}
+          >
+            <ExerciseMedia src={current.gifUrl} alt={`How to do ${current.name}`} />
+          </button>
           <div className="stack">
-            <div className="tags">
-              <span className="tag tag-accent">{current.target}</span>
-              <span className="tag">{current.bodyPart}</span>
-              <span className="tag">{current.equipment}</span>
+            <div className="wk-chips">
+              <div>
+                <span className="label">Muscle</span>
+                <strong className="capitalize">{current.target}</strong>
+              </div>
+              <div>
+                <span className="label">Gear</span>
+                <strong className="capitalize">{current.equipment}</strong>
+              </div>
+              <div>
+                <span className="label">Your best</span>
+                <strong>{best ? formatSet(best) : 'None yet'}</strong>
+              </div>
             </div>
             {notes && (
               <p>
                 <strong>Plan: </strong>
                 {notes}
-              </p>
-            )}
-            {current.secondaryMuscles.length > 0 && (
-              <p className="small muted">
-                Also works: <span className="capitalize">{current.secondaryMuscles.join(', ')}</span>
               </p>
             )}
             <div className="stack-sm">
@@ -65,6 +73,15 @@ export default function ExerciseModal({ exerciseId, onClose, notes, footer }: Pr
                   <li key={i}>{s}</li>
                 ))}
               </ol>
+            </div>
+            <div className="stack-sm">
+              <h4>Muscles worked</h4>
+              <BodyMap primary={[current.target]} secondary={current.secondaryMuscles} />
+              {current.secondaryMuscles.length > 0 && (
+                <p className="small muted" style={{ textAlign: 'center' }}>
+                  Also works: <span className="capitalize">{current.secondaryMuscles.join(', ')}</span>
+                </p>
+              )}
             </div>
           </div>
           <Lightbox

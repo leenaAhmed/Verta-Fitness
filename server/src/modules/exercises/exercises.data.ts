@@ -68,8 +68,13 @@ export function toSummary(e: Exercise): ExerciseSummary {
 const distinct = (key: 'bodyPart' | 'equipment' | 'target') =>
   [...new Set(exercises.map((e) => e[key]))].sort()
 
+const count = (test: (e: Exercise) => boolean) => exercises.filter(test).length
+const bodyParts = distinct('bodyPart')
+
 export const filterOptions = {
-  bodyParts: distinct('bodyPart'),
+  bodyParts,
+  bodyPartCounts: Object.fromEntries(bodyParts.map((p) => [p, count((e) => e.bodyPart === p)])),
+  homeCount: count(needsNoEquipment),
   equipment: distinct('equipment'),
   targets: distinct('target'),
 }

@@ -45,6 +45,9 @@ export interface Exercise extends ExerciseSummary {
 
 export interface ExerciseFilters {
   bodyParts: string[]
+  bodyPartCounts: Record<string, number>
+  /** Exercises that need no equipment. */
+  homeCount: number
   equipment: string[]
   targets: string[]
 }

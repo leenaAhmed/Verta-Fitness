@@ -1,3 +1,6 @@
+/** Equipment filter for moves that need none. */
+export const NO_EQUIPMENT = 'none'
+
 export interface FilterValues {
   q: string
   bodyPart: string

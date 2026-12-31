@@ -27,6 +27,12 @@ export const PencilIcon = (p: P) => (
 export const TargetIcon = (p: P) => (
   <svg {...base} {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg>
 )
+export const SearchIcon = (p: P) => (
+  <svg {...base} {...p}><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+)
+export const SlidersIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M4 8h9M19 8h1M4 16h1M11 16h9" /><circle cx="16" cy="8" r="2.5" /><circle cx="8" cy="16" r="2.5" /></svg>
+)
 export const UserIcon = (p: P) => (
   <svg {...base} {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
 )

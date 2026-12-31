@@ -19,8 +19,9 @@ React + Vite client, Express API, SQLite database.
 - **Onboarding & profile**: gender, height, weight and main goal (lose weight, build
   muscle, get stronger, stay fit). Height and weight are picked on a sliding ruler; the
   profile shows everything and edits one thing at a time. Weight changes are kept as a history.
-- **Exercises**: 1,324 exercises with animated demonstrations, search and filters by body
-  part, muscle and equipment. Tap the animation to see it full size.
+- **Exercises**: 1,324 exercises with animated demonstrations, browsed by body part or
+  "at home", with search and filters for muscle and equipment. Each one shows the steps, the
+  muscles on a figure and your best set. Tap the animation to see it full size.
 - **Programs**: ready-made programs suggested for the user's goal, or build your own:
   days, exercises, sets/reps notes (e.g. "4 sets × 8 reps, rest 90 s") and reordering.
 - **At home**: a program for each goal that needs no equipment, and an Equipment filter
