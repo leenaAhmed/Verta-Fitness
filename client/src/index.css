@@ -16,11 +16,17 @@
   --border: rgba(29, 52, 38, 0.12);
   --text: #1b2e22;
   --text-2: #5e6b61;
-  --accent: #24402e;
-  --accent-hover: #1a3021;
-  --accent-ink: #fcf6ec;
-  --accent-soft: rgba(36, 64, 46, 0.09);
-  --sage: #8ea58f;
+  --accent: #1f6b41;
+  --accent-hover: #185634;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2f1e7;
+  --sage: #7fb894;
+  --warm: #c74a26; /* picks up the red of the worked muscles in the media */
+  --warm-soft: #fdebe3;
+  --sun: #f2b134;
+  --sun-soft: #fdf3da;
+  --sky-soft: #e4f0f6;
+  --brand-gradient: linear-gradient(130deg, #174c30, #1f6b41 55%, #2a7d4c);
   --danger: #a8443a;
   --danger-soft: rgba(168, 68, 58, 0.1);
   --success: #2f7a3d;
@@ -30,14 +36,14 @@
   --glass-raised: rgba(255, 255, 255, 0.92);
   --float-shadow: 0 10px 30px rgba(27, 46, 34, 0.16);
   --media-bg: #ffffff; /* matches the background baked into the exercise media */
-  --rest-bg: #1d3426;
+  --rest-bg: #174c30;
   --rest-text: #fcf6ec;
   --rest-soft: rgba(252, 246, 236, 0.14);
   --alert-bg: #ffffff;
   --alert-btn: #f3f0e8;
   --alert-btn-hover: #e6e1d5;
   --body-base: #ddd3c2;
-  --today: #4f8a5e;
+  --today: var(--warm);
 
   /* chart chrome */
   --series-1: #3a7d4c; /* validated: light band, chroma, 3:1 on surface */
@@ -208,6 +214,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--accent);
   color: var(--accent-ink);
   font-weight: 700;
+  transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -605,14 +612,14 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* Body map */
 .body-map svg { display: block; width: min(100%, 320px); margin: 0 auto; }
 .body-base { fill: var(--body-base); stroke: var(--surface); stroke-width: 0.9; }
-.body-also { fill: color-mix(in srgb, var(--accent) 42%, var(--body-base)); stroke: var(--surface); stroke-width: 0.9; }
-.body-main { fill: var(--accent); stroke: var(--surface); stroke-width: 0.9; }
+.body-also { fill: color-mix(in srgb, var(--warm) 42%, var(--body-base)); stroke: var(--surface); stroke-width: 0.9; }
+.body-main { fill: var(--warm); stroke: var(--surface); stroke-width: 0.9; }
 .body-label { fill: var(--text-2); font-size: 7px; font-family: var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
 .body-legend { display: flex; justify-content: center; gap: 18px; margin-top: 8px; font-size: 0.8rem; color: var(--text-2); }
 .body-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
-.swatch.body-main { background: var(--accent); }
-.swatch.body-also { background: color-mix(in srgb, var(--accent) 42%, var(--body-base)); }
+.swatch.body-main { background: var(--warm); }
+.swatch.body-also { background: color-mix(in srgb, var(--warm) 42%, var(--body-base)); }
 
 /* Year heatmap */
 .year-heatmap svg { display: block; }
@@ -651,3 +658,89 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .load-foot { margin-top: 12px; font-size: 0.85rem; }
 .load-foot strong { font-size: 1.5rem; }
 .load-foot strong.up { color: var(--accent); }
+
+/* ---------- Colour accents ---------- */
+.page-hero { position: relative; overflow: hidden; padding: 22px 20px; border-radius: 26px; background: var(--brand-gradient); color: var(--accent-ink); box-shadow: 0 12px 28px rgba(31, 107, 65, 0.24); }
+.page-hero::before, .page-hero::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.page-hero::before { width: 190px; height: 190px; right: -50px; top: -80px; background: rgba(255, 255, 255, 0.09); animation: drift 9s ease-in-out infinite alternate; }
+.page-hero::after { width: 110px; height: 110px; right: 80px; bottom: -70px; background: rgba(242, 177, 52, 0.32); animation: drift 7s ease-in-out infinite alternate-reverse; }
+.page-hero > * { position: relative; z-index: 1; }
+.page-hero .label, .page-hero-sub { color: rgba(255, 255, 255, 0.86); }
+.page-hero-sub { margin-top: 4px; font-size: 0.9rem; }
+.page-hero .icon-btn { border-color: transparent; background: #ffffff; color: var(--accent); }
+.day-row .num { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+.day-row .num.active { background: var(--warm); color: #ffffff; }
+.topnav a.active, .tabbar a.active { background: var(--accent-soft); color: var(--accent); }
+.tiles .tile:nth-child(4n + 1) { background: var(--accent-soft); }
+.tiles .tile:nth-child(4n + 2) { background: var(--sun-soft); }
+.tiles .tile:nth-child(4n + 3) { background: var(--warm-soft); }
+.tiles .tile:nth-child(4n + 4) { background: var(--sky-soft); }
+.tiles .tile { border-color: transparent; }
+.record { border-color: transparent; background: var(--sun-soft); }
+.set-check.primary, .set-check.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sets-row.done .set-check { background: var(--accent-soft); color: var(--accent); }
+.sets-row.done .n { background: var(--accent-soft); color: var(--accent); }
+.wk-tile .badge { background: var(--accent); color: var(--accent-ink); }
+.wk-clock::before { background: var(--warm); }
+.wk-progress { height: 6px; margin-top: 14px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
+.wk-progress i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--sage)); transform-origin: left; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.auth-page { background: radial-gradient(circle at 12% 12%, var(--accent-soft), transparent 45%), radial-gradient(circle at 90% 88%, var(--warm-soft), transparent 45%); }
+.spinner { gap: 12px; }
+.spinner::before { content: ''; width: 34px; height: 34px; border: 3px solid var(--surface-3); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+/* ---------- Motion ----------
+   Entrances fill backwards only, so no transform stays behind: a lingering one
+   would break position: fixed/sticky inside the page. */
+.content > section > :not(dialog), .complete-page > *, .auth-card, .onboarding { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.content > section > :nth-child(2), .complete-page > :nth-child(2) { animation-delay: 60ms; }
+.content > section > :nth-child(3), .complete-page > :nth-child(3) { animation-delay: 120ms; }
+.content > section > :nth-child(4), .complete-page > :nth-child(4) { animation-delay: 180ms; }
+.content > section > :nth-child(n + 5), .complete-page > :nth-child(n + 5) { animation-delay: 240ms; }
+.exercise-card { transition: transform 0.2s, box-shadow 0.2s; animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.exercise-card:nth-child(4n + 2) { animation-delay: 50ms; }
+.exercise-card:nth-child(4n + 3) { animation-delay: 100ms; }
+.exercise-card:nth-child(4n + 4) { animation-delay: 150ms; }
+.wk-head, .wk-media { animation: slide-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.wk-media { animation-delay: 60ms; }
+.modal[open] { animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.alert-dialog[open], .lightbox-dialog[open] .lightbox-frame { animation: pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.modal[open]::backdrop, .alert-dialog[open]::backdrop, .lightbox-dialog[open]::backdrop { animation: fade 0.25s; }
+.rest-bar, .mini-workout { animation: float-up 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }
+.sets-row.done .set-check, .wk-tile .badge { animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
+.set-check.primary { animation: ring 2s ease-out infinite; }
+.rest-bar.over .count { animation: blink 1s ease-in-out infinite; }
+.wk-clock::before { animation: blink 1.6s ease-in-out infinite; }
+.tabbar a.active svg, .topnav a.active svg { animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
+.auth-card .brand-icon { animation: bob 4s ease-in-out infinite; }
+.chart .column { transform-box: fill-box; transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.body-map .body-main { animation: muscle 2.2s ease-in-out infinite; }
+.day-row svg.chev { transition: transform 0.2s; }
+.btn:active:not(:disabled), .icon-btn:active:not(:disabled), .choice:active, .chip:active, .exercise-card:active, .set-check:active { transform: scale(0.95); }
+.day-row:active:not(:disabled) svg.chev { transform: translateX(4px); }
+@media (hover: hover) {
+  .exercise-card:hover { transform: translateY(-3px); box-shadow: var(--float-shadow); }
+  .day-row:hover svg.chev { transform: translateX(4px); }
+}
+
+.confetti { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.complete-page > .confetti { animation: none; }
+.confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: fall 2.4s ease-in both; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(28px); } }
+@keyframes float-up { from { opacity: 0; transform: translateY(60px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.7); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes blink { 50% { opacity: 0.35; } }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes drift { to { transform: translate(-18px, 14px); } }
+@keyframes muscle { 50% { opacity: 0.6; } }
+@keyframes ring { from { box-shadow: 0 0 0 0 rgba(31, 107, 65, 0.4); } 70%, to { box-shadow: 0 0 0 14px rgba(31, 107, 65, 0); } }
+@keyframes fall { from { transform: translateY(0) rotate(0); } 80% { opacity: 1; } to { opacity: 0; transform: translateY(105vh) rotate(720deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; }
+  .confetti { display: none; }
+}

@@ -7,6 +7,7 @@ import BodyPartBars from '../components/charts/BodyPartBars'
 import WeeklyChart from '../components/charts/WeeklyChart'
 import WeightChart from '../components/charts/WeightChart'
 import ExerciseMedia from '../components/exercises/ExerciseMedia'
+import CountUp from '../components/CountUp'
 import LogWeightForm from '../components/LogWeightForm'
 import Spinner from '../components/Spinner'
 import { useUser } from '../hooks/useAuth'
@@ -75,13 +76,15 @@ export default function Analytics() {
         </div>
         <div className="card tile">
           <span className="label">Workouts this week</span>
-          <span className="value">{training.workoutsThisWeek}</span>
+          <span className="value">
+            <CountUp value={training.workoutsThisWeek} />
+          </span>
           <span className="delta">{training.totalWorkouts} in total</span>
         </div>
         <div className="card tile">
           <span className="label">Weekly streak</span>
           <span className="value">
-            {training.streakWeeks}
+            <CountUp value={training.streakWeeks} />
             <small>{training.streakWeeks === 1 ? 'week' : 'weeks'}</small>
           </span>
           <span className="delta">Weeks in a row with a workout</span>
@@ -94,7 +97,7 @@ export default function Analytics() {
         <div className="card tile">
           <span className="label">Volume lifted</span>
           <span className="value">
-            {formatNumber(training.totalVolumeKg, 0)}
+            <CountUp value={training.totalVolumeKg} format={(n) => formatNumber(n, 0)} />
             <small>kg</small>
           </span>
           <span className="delta">{training.totalSets} sets · kg × reps</span>

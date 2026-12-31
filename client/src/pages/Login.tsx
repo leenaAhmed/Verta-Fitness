@@ -6,17 +6,17 @@ import Brand from '../components/Brand'
 import { useAuth } from '../hooks/useAuth'
 
 export default function Login() {
-  const { login } = useAuth()
+  const { login, startDemo } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'login' | 'demo' | null>(null)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setBusy(true)
+    setBusy('login')
     setError(null)
     try {
       await login(email, password)
@@ -24,7 +24,19 @@ export default function Login() {
       navigate(from ?? '/', { replace: true })
     } catch (err) {
       setError(errorMessage(err))
-      setBusy(false)
+      setBusy(null)
+    }
+  }
+
+  async function openDemo() {
+    setBusy('demo')
+    setError(null)
+    try {
+      await startDemo()
+      navigate('/', { replace: true })
+    } catch (err) {
+      setError(errorMessage(err))
+      setBusy(null)
     }
   }
 
@@ -60,9 +72,20 @@ export default function Login() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        <button className="btn btn-block" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
+        <button className="btn btn-block" disabled={busy !== null}>
+          {busy === 'login' ? 'Signing in…' : 'Sign in'}
         </button>
+        <button
+          type="button"
+          className="btn btn-secondary btn-block"
+          disabled={busy !== null}
+          onClick={openDemo}
+        >
+          {busy === 'demo' ? 'Preparing your demo…' : 'Try the demo'}
+        </button>
+        <p className="muted small" style={{ textAlign: 'center' }}>
+          No sign-up. Opens a sample account with months of workouts.
+        </p>
         <p className="auth-switch">
           New here? <Link to="/register">Create an account</Link>
         </p>

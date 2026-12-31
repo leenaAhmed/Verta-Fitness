@@ -10,12 +10,20 @@ function jwtSecret(): string {
   return 'dev-only-insecure-secret'
 }
 
+function databaseUrl(): string {
+  const url = process.env.DATABASE_URL
+  if (url) return url
+  // Vercel has no lasting disk, so a local SQLite file can't work there.
+  if (process.env.VERCEL) throw new Error('DATABASE_URL must be set on Vercel')
+  return 'file:data/gym.db'
+}
+
 export const env = {
   isProd,
   port: Number(process.env.PORT ?? 4000),
   clientUrl: process.env.CLIENT_URL ?? 'http://localhost:5173',
   // file:… for a local SQLite file, or libsql://… for a hosted Turso database
-  databaseUrl: process.env.DATABASE_URL ?? 'file:data/gym.db',
+  databaseUrl: databaseUrl(),
   databaseAuthToken: process.env.DATABASE_AUTH_TOKEN || undefined,
   jwtSecret: jwtSecret(),
   // Exercise GIFs/images (© Gym visual) are loaded from here at runtime.

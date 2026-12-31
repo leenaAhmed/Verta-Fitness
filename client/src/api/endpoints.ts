@@ -24,6 +24,7 @@ export const authApi = {
   login: (email: string, password: string) => api.post<User>('/auth/login', { email, password }),
   register: (name: string, email: string, password: string) =>
     api.post<User>('/auth/register', { name, email, password }),
+  demo: () => api.post<User>('/auth/demo'),
   logout: () => api.post<void>('/auth/logout'),
 }
 

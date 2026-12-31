@@ -45,7 +45,9 @@ export default function Profile() {
         <div>
           <h2>Profile</h2>
           <p>
-            {user.email} · member since {formatDate(user.createdAt)}
+            {user.isDemo
+              ? 'Demo account · change anything you like, it is deleted after a day'
+              : `${user.email} · member since ${formatDate(user.createdAt)}`}
           </p>
         </div>
         <button type="button" className="btn btn-secondary" onClick={() => logout()}>

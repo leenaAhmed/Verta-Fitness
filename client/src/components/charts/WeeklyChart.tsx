@@ -47,7 +47,7 @@ export default function WeeklyChart({ data }: { data: Week[] }) {
           const h = y(0) - y(d.count)
           return (
             <g key={d.weekStart} className={active === i ? 'bar-hover' : undefined}>
-              {d.count > 0 && <path className="series-fill" d={columnPath(cx - barW / 2, y(d.count), barW, h)} />}
+              {d.count > 0 && <path className="series-fill column" d={columnPath(cx - barW / 2, y(d.count), barW, h)} />}
               {i === lastIndex && d.count > 0 && (
                 <text className="value-label" x={cx} y={y(d.count) - 6} textAnchor="middle">
                   {d.count}

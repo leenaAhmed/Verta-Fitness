@@ -6,8 +6,10 @@ import type { FinishedWorkout } from '../../types'
 import { formatNumber, localDayKey } from '../../utils/format'
 import { shareText } from '../../utils/share'
 import BodyMap from '../BodyMap'
+import CountUp from '../CountUp'
 import YearHeatmap from '../charts/YearHeatmap'
 import { ClockIcon, FlameIcon, LayersIcon, RepeatIcon, ShareIcon, TrophyIcon } from '../icons'
+import Confetti from './Confetti'
 
 const monthDay = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
 const weekdayDate = (iso: string) =>
@@ -37,6 +39,7 @@ function GymDays({ workout, onContinue }: { workout: FinishedWorkout; onContinue
 
   return (
     <div className="complete-page">
+      <Confetti />
       <div className="card complete-card stack">
         <p className="label">Session done · {monthDay(workout.finishedAt)}</p>
         <h1>Today’s square lights up</h1>
@@ -104,7 +107,9 @@ function Summary({ workout }: { workout: FinishedWorkout }) {
       </div>
 
       <div className="hero">
-        <span className="hero-num">{formatNumber(workout.volumeKg, 0)}</span>
+        <span className="hero-num">
+          <CountUp value={workout.volumeKg} format={(n) => formatNumber(n, 0)} />
+        </span>
         <span className="label">
           Volume
           <br />
@@ -125,17 +130,23 @@ function Summary({ workout }: { workout: FinishedWorkout }) {
         <div className="card tile icon-tile">
           <LayersIcon />
           <span className="label">Sets</span>
-          <span className="value">{workout.setCount}</span>
+          <span className="value">
+            <CountUp value={workout.setCount} />
+          </span>
         </div>
         <div className="card tile icon-tile">
           <RepeatIcon />
           <span className="label">Reps</span>
-          <span className="value">{workout.reps}</span>
+          <span className="value">
+            <CountUp value={workout.reps} />
+          </span>
         </div>
         <div className="card tile icon-tile">
           <FlameIcon />
           <span className="label">Kcal (est.)</span>
-          <span className="value">{workout.kcal}</span>
+          <span className="value">
+            <CountUp value={workout.kcal} />
+          </span>
         </div>
       </div>
 

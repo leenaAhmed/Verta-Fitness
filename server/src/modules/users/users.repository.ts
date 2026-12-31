@@ -5,6 +5,9 @@ import { db, first, now } from '../../lib/db.js'
 export const GENDERS = ['male', 'female'] as const
 export const GOALS = ['lose_weight', 'build_muscle', 'get_stronger', 'stay_fit'] as const
 
+/** Marks demo accounts. It is not a bcrypt hash, so no password can ever sign in to one. */
+export const DEMO_PASSWORD_HASH = 'demo'
+
 export type Gender = (typeof GENDERS)[number]
 export type Goal = (typeof GOALS)[number]
 
@@ -42,9 +45,10 @@ const toUser = (r: Row): UserRecord => ({
 
 /** The user as sent to the client (no password hash). */
 export function toPublicUser(u: UserRecord) {
-  const { passwordHash: _omit, ...rest } = u
+  const { passwordHash, ...rest } = u
   return {
     ...rest,
+    isDemo: passwordHash === DEMO_PASSWORD_HASH,
     profileComplete: Boolean(u.gender && u.heightCm && u.weightKg && u.goal),
   }
 }

@@ -179,6 +179,8 @@ export default function WorkoutMode() {
   }
 
   const best = ex.history.best
+  const allSets = workout.exercises.flatMap((e) => e.sets)
+  const doneSets = allSets.filter((s) => s.done).length
   const isLast = index === total - 1
 
   return (
@@ -240,13 +242,25 @@ export default function WorkoutMode() {
         ))}
       </div>
 
+      <div
+        className="wk-progress"
+        role="progressbar"
+        aria-label="Sets done"
+        aria-valuemin={0}
+        aria-valuemax={allSets.length}
+        aria-valuenow={doneSets}
+      >
+        <i style={{ transform: `scaleX(${doneSets / allSets.length})` }} />
+      </div>
+
       {error && (
         <p className="form-error" style={{ marginTop: 12 }}>
           {error}
         </p>
       )}
 
-      <div className="wk-head">
+      {/* keyed by exercise so moving to another one replays the entrance */}
+      <div key={`head-${index}`} className="wk-head">
         <div className="grow">
           <p className="label">
             Exercise {index + 1} of {total}
@@ -258,7 +272,13 @@ export default function WorkoutMode() {
         </button>
       </div>
 
-      <button type="button" className="wk-media" onClick={() => setZoomed(true)} aria-label="Show animation full size">
+      <button
+        key={`media-${index}`}
+        type="button"
+        className="wk-media"
+        onClick={() => setZoomed(true)}
+        aria-label="Show animation full size"
+      >
         <ExerciseMedia src={ex.gifUrl} alt={`How to do ${ex.name}`} />
       </button>
 

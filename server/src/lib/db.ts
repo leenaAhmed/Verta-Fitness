@@ -1,5 +1,11 @@
-import { createClient, type InStatement, type Row } from '@libsql/client'
+import type { InStatement, Row } from '@libsql/client'
 import { env } from '../config/env.js'
+
+// A local file needs the native SQLite driver. A hosted database is plain HTTPS,
+// so skip the driver there: serverless bundles (Vercel) don't include it.
+const { createClient } = env.databaseUrl.startsWith('file:')
+  ? await import('@libsql/client')
+  : await import('@libsql/client/web')
 
 export const db = createClient({ url: env.databaseUrl, authToken: env.databaseAuthToken })
 

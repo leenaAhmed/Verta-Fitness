@@ -40,10 +40,11 @@ export default function Training() {
 
   return (
     <section className="stack">
-      <div className="spread">
+      <div className="spread page-hero">
         <div>
-          <p className="label">Training</p>
+          <p className="label">Hi, {user.name}</p>
           <h1>My plan</h1>
+          <p className="page-hero-sub">{goalLabel(user.goal)}, one workout at a time.</p>
         </div>
         <Link to="/programs/new" className="icon-btn lg" aria-label="Create a program">
           <PlusIcon />

@@ -7,7 +7,7 @@ React + Vite client, Express API, SQLite database.
 
 ## Brand
 
-- Colours: white surfaces on soft cream `#f8f6f0` with a forest green `#24402e` accent. The app is light only, to match the white background of the exercise media. All colours are tokens at the top of `client/src/index.css`.
+- Colours: white surfaces on soft cream `#f8f6f0` with a green `#1f6b41` and warm `#c74a26` accents. The app is light only, to match the white background of the exercise media. All colours are tokens at the top of `client/src/index.css`.
 - Wordmark and page titles: **Libre Caslon Text** (bundled via `@fontsource`, OFL licence).
 - Logo files: `design/brand/` (source artwork); generated app icons in `client/public/icons/` and `client/public/brand/`.
 
@@ -77,6 +77,16 @@ The SQLite database (`server/data/gym.db`) is created automatically on first sta
 
 Windows may ask to allow Node.js through the firewall; allow it on private networks.
 To use the app away from your Wi-Fi, it needs to be deployed to a server with HTTPS.
+
+## Deploy to Vercel
+
+`vercel.json` builds the client as static files and runs the API as one serverless function
+(`api/index.mjs`). Import the GitHub repo in Vercel, keep the default settings and add these
+environment variables:
+
+- `DATABASE_URL`: the Turso database URL (`libsql://…`). Required: Vercel has no lasting disk.
+- `DATABASE_AUTH_TOKEN`: a token for that database.
+- `JWT_SECRET`: a long random string.
 
 ## Exercise data and media
 

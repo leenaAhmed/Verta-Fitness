@@ -2,6 +2,7 @@ import { Router, type Response } from 'express'
 import { z } from 'zod'
 import { HttpError, parse } from '../../lib/http.js'
 import { currentUserId, requireAuth } from '../../middleware/auth.js'
+import { createDemoUser } from '../demo/demo.service.js'
 import {
   createUser,
   findUserByEmail,
@@ -54,6 +55,12 @@ router.post('/login', async (req, res) => {
     throw new HttpError(401, 'Email or password is incorrect')
   }
   signIn(res, user.id).json(toPublicUser(user))
+})
+
+/** "Try the demo": signs in to a fresh account with sample data. */
+router.post('/demo', async (_req, res) => {
+  const user = await createDemoUser()
+  signIn(res, user.id).status(201).json(toPublicUser(user))
 })
 
 router.post('/logout', (_req, res) => {

@@ -11,6 +11,7 @@ export interface User {
   goal: Goal | null
   createdAt: string
   profileComplete: boolean
+  isDemo: boolean
 }
 
 export interface ProfileInput {
