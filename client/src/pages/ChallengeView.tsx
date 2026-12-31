@@ -190,6 +190,11 @@ export default function ChallengeView() {
       )}
 
       <p className="muted small">People here see your name and your progress in this challenge. Nothing else.</p>
+      {!ended && (
+        <p className="muted small">
+          Want to know when friends cheer you? <Link to="/profile">Turn on notifications in Profile</Link>
+        </p>
+      )}
       <button type="button" className="btn btn-danger" onClick={leave}>
         {isOwner ? 'Delete challenge' : 'Leave challenge'}
       </button>

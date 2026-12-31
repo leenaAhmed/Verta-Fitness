@@ -2,6 +2,7 @@ import app from './app.js'
 import { env } from './config/env.js'
 import { initDb } from './lib/db.js'
 import { getExercise } from './modules/exercises/exercises.data.js'
+import { sendDueReminders } from './modules/notifications/reminders.js'
 import { templates } from './modules/programs/templates.js'
 
 await initDb()
@@ -19,3 +20,8 @@ for (const t of templates) {
 app.listen(env.port, () => {
   console.log(`API running on http://localhost:${env.port}`)
 })
+
+// On Vercel this process doesn't exist; api/reminders.mjs does the same there.
+setInterval(() => {
+  sendDueReminders().catch((err) => console.error('[reminders]', err))
+}, 5 * 60_000)

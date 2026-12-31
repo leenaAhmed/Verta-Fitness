@@ -34,6 +34,10 @@ React + Vite client, Express API, SQLite database.
 - **Challenges**: a shared goal (workout days, minutes or volume) for up to 20 friends, joined with
   an invite link or code. Finished workouts count by themselves; there is a leaderboard and
   a daily cheer. Members see only each other's name and progress in the challenge.
+- **Notifications**: web push, turned on per device in Profile (on iPhone only from the Home
+  Screen app, iOS 16.4+). Friends' cheers, joins and workouts, plus a workout reminder on chosen
+  days, in the morning, the evening or both. Needs `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`; reminders run from `api/reminders.mjs`
+  at 9:00 and 18:00 Cairo time on Vercel.
 - **Analytics**: weight trend, BMI, workouts per week, weekly streak, time trained,
   volume lifted (kg × reps), personal bests and muscles trained.
 - **iPhone app**: light, mobile-first UI with a bottom tab bar; installable from Safari
@@ -62,7 +66,7 @@ GYM/
         ├── config/         # env vars
         ├── lib/            # SQLite client + schema, HTTP helpers
         ├── middleware/     # auth, error handling
-        ├── modules/        # auth, challenges, demo, profile, exercises, programs, workouts, stats
+        ├── modules/        # auth, challenges, demo, exercises, notifications, profile, programs, workouts, stats
         └── routes/         # mounts all module routers under /api
 ```
 

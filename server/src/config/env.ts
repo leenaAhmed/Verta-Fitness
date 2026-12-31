@@ -18,6 +18,14 @@ function databaseUrl(): string {
   return 'file:data/gym.db'
 }
 
+/** Keys that sign push notifications. Without them the app works, just without notifications. */
+function vapid() {
+  const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = process.env
+  if (!publicKey || !privateKey) return null
+  // Push services ask for a contact: the address of the app.
+  return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT ?? 'https://vertea-pink.vercel.app' }
+}
+
 export const env = {
   isProd,
   port: Number(process.env.PORT ?? 4000),
@@ -26,6 +34,7 @@ export const env = {
   databaseUrl: databaseUrl(),
   databaseAuthToken: process.env.DATABASE_AUTH_TOKEN || undefined,
   jwtSecret: jwtSecret(),
+  vapid: vapid(),
   // Exercise GIFs/images (© Gym visual) are loaded from here at runtime.
   // Pinned to a commit: the repo replaced these files with a different library on 2026-12-31.
   exerciseMediaBaseUrl:

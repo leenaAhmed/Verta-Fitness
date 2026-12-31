@@ -211,10 +211,11 @@ export async function deleteChallenge(id: string) {
   )
 }
 
-/** One cheer per person per day; more taps change nothing. */
+/** One cheer per person per day; more taps change nothing. True when it is a new one. */
 export async function addCheer(challenge: Pick<ChallengeRow, 'id' | 'startsAt'>, fromId: string, toId: string) {
-  await db.execute({
+  const result = await db.execute({
     sql: 'INSERT OR IGNORE INTO challenge_cheers (challenge_id, from_id, to_id, day) VALUES (?, ?, ?, ?)',
     args: [challenge.id, fromId, toId, dayOf(challenge, Date.now())],
   })
+  return result.rowsAffected > 0
 }

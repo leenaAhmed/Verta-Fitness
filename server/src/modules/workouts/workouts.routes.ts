@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { HttpError, parse } from '../../lib/http.js'
 import { currentUserId, requireAuth } from '../../middleware/auth.js'
 import { getExercise, needsNoEquipment } from '../exercises/exercises.data.js'
+import { onWorkoutFinished } from '../notifications/events.js'
 import { getProgram } from '../programs/programs.repository.js'
 import { findUserById } from '../users/users.repository.js'
 import {
@@ -179,12 +180,13 @@ router.post('/', async (req, res) => {
   const exercises = [...byId.values()]
   if (!exercises.length) throw new HttpError(400, 'Log at least one set')
 
-  const [previousSets, user] = await Promise.all([
+  const [previousSets, user, [previous]] = await Promise.all([
     listSets(
       userId,
       exercises.map((e) => e.exerciseId),
     ),
     findUserById(userId),
+    listWorkouts(userId, 1),
   ])
   const workout = await recordWorkout(
     userId,
@@ -198,6 +200,7 @@ router.post('/', async (req, res) => {
     exercises,
   )
   const sets = exercises.flatMap((e) => e.sets.map((s) => ({ ...s, exerciseId: e.exerciseId })))
+  if (user) await onWorkoutFinished(user, workout.finishedAt, previous?.finishedAt)
   res.status(201).json(summarize(workout, sets, previousSets, user?.weightKg))
 })
 

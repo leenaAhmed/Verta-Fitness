@@ -6,7 +6,11 @@
   "outputDirectory": "client/dist",
   "regions": ["fra1"],
   "functions": {
-    "api/index.mjs": { "includeFiles": "server/data/exercises.json" }
+    "api/index.mjs": { "includeFiles": "server/data/exercises.json" },
+    "api/reminders.mjs": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
+  },
+  "schedules": {
+    "workout-reminders": { "schedule": "0 9,18 * * *", "timezone": "Africa/Cairo", "function": "api/reminders" }
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },

@@ -125,6 +125,25 @@ CREATE TABLE IF NOT EXISTS challenge_cheers (
   day          INTEGER NOT NULL,
   PRIMARY KEY (challenge_id, from_id, to_id, day)
 );
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  endpoint   TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES users(id),
+  p256dh     TEXT NOT NULL,
+  auth       TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user ON push_subscriptions(user_id);
+
+CREATE TABLE IF NOT EXISTS notification_settings (
+  user_id           TEXT PRIMARY KEY REFERENCES users(id),
+  friends           INTEGER NOT NULL,
+  reminder          INTEGER NOT NULL,
+  reminder_days     TEXT NOT NULL,
+  reminder_time     TEXT NOT NULL,
+  timezone          TEXT NOT NULL,
+  last_reminder_day TEXT
+);
 `
 
 export async function initDb() {

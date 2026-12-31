@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { errorMessage } from '../api/client'
 import { profileApi } from '../api/endpoints'
 import { ChoiceGroup, FormError, NumberField } from '../components/FormBits'
+import NotificationsCard from '../components/NotificationsCard'
 import { useAuth, useUser } from '../hooks/useAuth'
 import { useApi } from '../hooks/useApi'
 import type { Gender, Goal } from '../types'
@@ -100,6 +101,8 @@ export default function Profile() {
           </div>
         </div>
       </div>
+
+      <NotificationsCard />
 
       <div className="card stack-sm">
         <h3>References</h3>

@@ -33,6 +33,8 @@ async function deleteOldDemos(nowMs: number) {
       `DELETE FROM workout_sets WHERE user_id IN (${oldDemos})`,
       `DELETE FROM workouts WHERE user_id IN (${oldDemos})`,
       `DELETE FROM weight_logs WHERE user_id IN (${oldDemos})`,
+      `DELETE FROM push_subscriptions WHERE user_id IN (${oldDemos})`,
+      `DELETE FROM notification_settings WHERE user_id IN (${oldDemos})`,
       `DELETE FROM users WHERE id IN (${oldDemos})`,
     ].map((sql) => ({ sql, args })),
     'write',

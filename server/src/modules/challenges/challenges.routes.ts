@@ -2,6 +2,7 @@ import { Router, type Request } from 'express'
 import { z } from 'zod'
 import { HttpError, parse } from '../../lib/http.js'
 import { currentUserId, requireAuth } from '../../middleware/auth.js'
+import { onCheer, onJoin } from '../notifications/events.js'
 import {
   MAX_CHALLENGES,
   METRICS,
@@ -88,7 +89,10 @@ router.post('/join', async (req, res) => {
   if (hasEnded(invite)) throw new HttpError(410, 'This challenge has ended')
   await checkRoom(userId)
   if (!(await addMember(invite.id, userId))) throw new HttpError(409, 'This challenge is full')
-  res.status(201).json(await getChallenge(userId, invite.id))
+  const joined = await getChallenge(userId, invite.id)
+  const me = joined?.members.find((m) => m.userId === userId)
+  if (me) await onJoin(invite, me, invite.ownerId)
+  res.status(201).json(joined)
 })
 
 router.get('/:id', async (req, res) => {
@@ -121,7 +125,8 @@ router.post('/:id/cheers', async (req, res) => {
     throw new HttpError(400, 'You can cheer the other people in the challenge')
   }
   if (hasEnded(challenge)) throw new HttpError(410, 'This challenge has ended')
-  await addCheer(challenge, me, userId)
+  const isNew = await addCheer(challenge, me, userId)
+  if (isNew) await onCheer(challenge, challenge.members.find((m) => m.userId === me)!, userId)
   res.status(201).json(await getChallenge(me, challenge.id))
 })
 

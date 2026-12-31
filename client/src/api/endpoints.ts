@@ -10,6 +10,7 @@ import type {
   Lift,
   LiftLoad,
   LoggedSet,
+  NotificationSettings,
   ExerciseSummary,
   Goal,
   Program,
@@ -91,6 +92,15 @@ export const challengesApi = {
   cheer: (id: string, userId: string) => api.post<Challenge>(`/challenges/${id}/cheers`, { userId }),
   removeMember: (id: string, userId: string) => api.delete(`/challenges/${id}/members/${userId}`),
   remove: (id: string) => api.delete(`/challenges/${id}`),
+}
+
+export const notificationsApi = {
+  get: () => api.get<{ publicKey: string | null; settings: NotificationSettings }>('/notifications'),
+  save: (settings: NotificationSettings) => api.put<NotificationSettings>('/notifications', settings),
+  addDevice: (device: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
+    api.post<void>('/notifications/devices', device),
+  removeDevice: (endpoint: string) => api.post<void>('/notifications/devices/remove', { endpoint }),
+  test: () => api.post<void>('/notifications/test'),
 }
 
 export const statsApi = {

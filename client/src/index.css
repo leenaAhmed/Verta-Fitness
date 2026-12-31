@@ -646,6 +646,17 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 }
 @media (prefers-reduced-motion: reduce) { .hm-day.today { animation: none; } }
 
+/* On/off row */
+.switch-row { display: flex; align-items: center; gap: 14px; min-height: 44px; cursor: pointer; }
+.switch-row .small { display: block; }
+.switch { appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 999px; background: var(--axis); cursor: pointer; transition: background 0.2s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(27, 46, 34, 0.3); transition: transform 0.2s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(20px); }
+.switch:disabled { opacity: 0.6; }
+.day-chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day-chips .chip { min-height: 44px; padding: 8px 0; font-size: 0.8rem; text-align: center; }
+
 /* Two-way switch */
 .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-3); }
 .segmented button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 999px; background: none; color: var(--text-2); font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s; }

@@ -3,6 +3,7 @@ import { ApiError } from '../api/client'
 import { authApi } from '../api/endpoints'
 import type { User } from '../types'
 import { activeWorkout } from '../utils/activeWorkout'
+import { disablePush } from '../utils/push'
 import { AuthContext } from './authState'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -42,6 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const logout = useCallback(async () => {
+    // This device stops getting the notifications of whoever just left.
+    await disablePush().catch(() => {})
     await authApi.logout()
     setUserState(null)
   }, [])

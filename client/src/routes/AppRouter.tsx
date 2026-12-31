@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from '../components/layout/Layout'
+import PushBridge from '../components/PushBridge'
 import RequireAuth, { GuestOnly } from '../components/RequireAuth'
 import { AuthProvider } from '../context/AuthContext'
 import Analytics from '../pages/Analytics'
@@ -22,6 +23,7 @@ export default function AppRouter() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <PushBridge />
         <Routes>
           <Route element={<GuestOnly />}>
             <Route path="login" element={<Login />} />

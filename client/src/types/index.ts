@@ -137,6 +137,15 @@ export interface ChallengeInvite extends Pick<Challenge, 'name' | 'metric' | 'ta
   memberCount: number
 }
 
+export interface NotificationSettings {
+  friends: boolean
+  reminder: boolean
+  /** 0 = Sunday … 6 = Saturday */
+  reminderDays: number[]
+  reminderTime: 'morning' | 'evening' | 'both'
+  timezone: string
+}
+
 export interface PersonalRecord {
   exerciseId: string
   name: string
