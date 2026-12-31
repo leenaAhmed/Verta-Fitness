@@ -2,12 +2,16 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { profileApi } from '../api/endpoints'
-import { ChoiceGroup, FormError, NumberField } from '../components/FormBits'
+import { HeightRuler, WeightRuler } from '../components/BodyRulers'
+import { ChoiceGroup, FormError } from '../components/FormBits'
 import { useAuth, useUser } from '../hooks/useAuth'
 import type { Gender, Goal } from '../types'
 import { GENDERS, GOALS } from '../utils/format'
 
-const STEPS = ['About you', 'Your body', 'Your goal']
+const STEPS = ['About you', 'Your height', 'Your weight', 'Your goal']
+
+// Where the rulers start, so there is less to slide.
+const START = { female: { heightCm: 163, weightKg: 65 }, male: { heightCm: 175, weightKg: 78 } }
 
 export default function Onboarding() {
   const user = useUser()
@@ -16,13 +20,16 @@ export default function Onboarding() {
 
   const [step, setStep] = useState(0)
   const [gender, setGender] = useState<Gender | null>(user.gender)
-  const [height, setHeight] = useState(user.heightCm?.toString() ?? '')
-  const [weight, setWeight] = useState(user.weightKg?.toString() ?? '')
+  const [height, setHeight] = useState(user.heightCm)
+  const [weight, setWeight] = useState(user.weightKg)
   const [goal, setGoal] = useState<Goal | null>(user.goal)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const canContinue = [Boolean(gender), Boolean(height && weight), Boolean(goal)][step]
+  const start = START[gender ?? 'female']
+  const heightCm = height ?? start.heightCm
+  const weightKg = weight ?? start.weightKg
+  const canContinue = step === 0 ? gender !== null : step < 3 || goal !== null
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -36,8 +43,8 @@ export default function Onboarding() {
       const updated = await profileApi.update({
         name: user.name,
         gender: gender!,
-        heightCm: Number(height),
-        weightKg: Number(weight),
+        heightCm,
+        weightKg,
         goal: goal!,
       })
       setUser(updated)
@@ -62,8 +69,9 @@ export default function Onboarding() {
           </p>
           <h2 style={{ marginTop: 4 }}>
             {step === 0 && `Welcome, ${user.name}! Let's set up your profile`}
-            {step === 1 && 'How tall are you, and how much do you weigh?'}
-            {step === 2 && 'What is your main goal?'}
+            {step === 1 && 'How tall are you?'}
+            {step === 2 && 'How much do you weigh?'}
+            {step === 3 && 'What is your main goal?'}
           </h2>
         </div>
 
@@ -73,14 +81,10 @@ export default function Onboarding() {
           <ChoiceGroup label="Gender" value={gender} options={GENDERS} onChange={setGender} />
         )}
 
-        {step === 1 && (
-          <div className="grid grid-2">
-            <NumberField label="Height" unit="cm" value={height} onChange={setHeight} min={100} max={250} step={1} />
-            <NumberField label="Weight" unit="kg" value={weight} onChange={setWeight} min={30} max={300} />
-          </div>
-        )}
+        {step === 1 && <HeightRuler value={heightCm} onChange={setHeight} />}
+        {step === 2 && <WeightRuler value={weightKg} onChange={setWeight} />}
 
-        {step === 2 && (
+        {step === 3 && (
           <ChoiceGroup label="Main goal" value={goal} options={GOALS} onChange={setGoal} />
         )}
 

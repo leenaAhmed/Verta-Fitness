@@ -9,9 +9,9 @@ import WeeklyChart from '../components/charts/WeeklyChart'
 import WeightChart from '../components/charts/WeightChart'
 import ExerciseMedia from '../components/exercises/ExerciseMedia'
 import CountUp from '../components/CountUp'
-import LogWeightForm from '../components/LogWeightForm'
 import { ShareIcon } from '../components/icons'
 import Spinner from '../components/Spinner'
+import WeightModal from '../components/WeightModal'
 import ShareCardModal from '../components/workout/ShareCardModal'
 import { useUser } from '../hooks/useAuth'
 import { useApi } from '../hooks/useApi'
@@ -37,6 +37,7 @@ export default function Analytics() {
   )
 
   const [sharing, setSharing] = useState<FinishedWorkout | null>(null)
+  const [weighing, setWeighing] = useState(false)
   const [opening, setOpening] = useState<string | null>(null)
 
   async function openShare(id: string) {
@@ -178,7 +179,9 @@ export default function Analytics() {
           </div>
           <WeightChart data={body.weightHistory} />
           <div style={{ marginTop: 12 }}>
-            <LogWeightForm onLogged={reload} />
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => setWeighing(true)}>
+              Log today’s weight
+            </button>
           </div>
         </div>
         <div className="card">
@@ -234,6 +237,7 @@ export default function Analytics() {
         </div>
       </div>
 
+      <WeightModal open={weighing} onClose={() => setWeighing(false)} onLogged={reload} />
       <ShareCardModal workout={sharing} onClose={() => setSharing(null)} />
     </section>
   )
