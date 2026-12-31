@@ -126,6 +126,7 @@ router.get('/', async (req, res) => {
         .sort((a, b) => b.count - a.count),
       recent: workouts.slice(0, 5).map((w) => ({
         id: w.id,
+        programId: w.programId,
         programName: w.programName,
         dayName: w.dayName,
         finishedAt: w.finishedAt,

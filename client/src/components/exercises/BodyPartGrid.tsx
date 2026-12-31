@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom'
 import { BODY_PARTS } from '../../utils/bodyParts'
 import { FlameIcon } from '../icons'
-
-const MIRROR = 'translate(100,0) scale(-1,1)'
+import MuscleFigure from '../MuscleFigure'
 
 /** The library's front page: one card per body part, with that part lit up. */
 export default function BodyPartGrid({ counts }: { counts?: Record<string, number> }) {
@@ -15,17 +14,7 @@ export default function BodyPartGrid({ counts }: { counts?: Record<string, numbe
             <span className="small">{counts?.[value] ? `${counts[value]} moves` : '\u00a0'}</span>
           </span>
           {figure ? (
-            <svg viewBox={`${figure.at} 64 64`} aria-hidden>
-              {figure.shapes.map((s, i) => {
-                const fill = s.region && figure.regions.includes(s.region) ? 'body-main' : 'body-base'
-                return (
-                  <g key={i} className={fill}>
-                    <path d={s.d} />
-                    {s.mirror && <path d={s.d} transform={MIRROR} />}
-                  </g>
-                )
-              })}
-            </svg>
+            <MuscleFigure shapes={figure.shapes} regions={figure.regions} viewBox={`${figure.at} 64 64`} />
           ) : (
             <FlameIcon className="part-icon" />
           )}

@@ -26,6 +26,8 @@ React + Vite client, Express API, SQLite database.
   days, exercises, sets/reps notes (e.g. "4 sets × 8 reps, rest 90 s") and reordering.
 - **At home**: a program for each goal that needs no equipment, and an Equipment filter
   ("none (at home)") for building your own.
+- **Training**: the next workout to do (the day after the last one finished), this week's workout
+  days, each program's days with their exercises and sets, and ready-made programs to add.
 - **Workout mode** (full screen): a strip of exercise thumbnails, one exercise at a time
   with its animation, kg/reps per set with a ✓ per set, the previous workout's numbers and
   your best set, and a rest timer. The workout in progress is kept on the device, so it
@@ -34,8 +36,8 @@ React + Vite client, Express API, SQLite database.
   record) with a caption, sent through the share sheet. Older workouts can be shared from
   Analytics. It is drawn on the device; nothing is uploaded.
 - **Challenges**: a shared goal (workout days, minutes or volume) for up to 20 friends, joined with
-  an invite link or code. Finished workouts count by themselves; there is a leaderboard and
-  a daily cheer. Members see only each other's name and progress in the challenge.
+  an invite link or code. Finished workouts count by themselves; there is a podium, a
+  leaderboard and a daily cheer. Members see only each other's name and progress in the challenge.
 - **Notifications**: web push, turned on per device in Profile (on iPhone only from the Home
   Screen app, iOS 16.4+). Friends' cheers, joins and workouts, plus a workout reminder on chosen
   days, in the morning, the evening or both. Needs `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`; reminders run from `api/reminders.mjs`

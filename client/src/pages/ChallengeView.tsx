@@ -3,13 +3,16 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { challengesApi } from '../api/endpoints'
 import Avatar from '../components/challenges/Avatar'
+import Podium from '../components/challenges/Podium'
 import ProgressBar from '../components/challenges/ProgressBar'
-import { CloseIcon, HeartIcon, ShareIcon, TrophyIcon } from '../components/icons'
+import ProgressRing from '../components/challenges/ProgressRing'
+import CountUp from '../components/CountUp'
+import { ChevronLeftIcon, HeartIcon, ShareIcon, TrophyIcon } from '../components/icons'
 import Spinner from '../components/Spinner'
 import { useApi } from '../hooks/useApi'
 import { useUser } from '../hooks/useAuth'
 import type { ChallengeMember } from '../types'
-import { formatAmount, hasEnded, inviteText, rankOf, timeLeft } from '../utils/challenges'
+import { formatAmount, formatCompact, hasEnded, inviteText, rankOf, standing, timeLeft } from '../utils/challenges'
 import { ask, toast } from '../utils/dialogs'
 import { shareText } from '../utils/share'
 
@@ -19,6 +22,7 @@ export default function ChallengeView() {
   const navigate = useNavigate()
   const { data: challenge, setData, error, reload } = useApi(() => challengesApi.get(id), [id])
   const [cheering, setCheering] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
 
   // Friends' progress may have changed while the app was in the background.
   useEffect(() => {
@@ -98,17 +102,27 @@ export default function ChallengeView() {
   }
 
   return (
-    <section className="stack">
-      <Link to="/challenges" className="small">
-        ← Challenges
-      </Link>
-      <div className="page-hero">
-        <p className="label">{timeLeft(challenge)}</p>
-        <h2>{challenge.name}</h2>
-        <p className="page-hero-sub">{formatAmount(challenge.metric, challenge.target)} each</p>
-        <p className="ch-total">
-          <strong>{formatAmount(challenge.metric, total)}</strong> together so far
-        </p>
+    <section className="stack library">
+      <div className="library-title">
+        <Link to="/challenges" className="icon-btn" aria-label="Back to challenges">
+          <ChevronLeftIcon />
+        </Link>
+        <h1 className="ch-title">{challenge.name}</h1>
+      </div>
+      <div className={`page-hero ch-hero metric-${challenge.metric}`}>
+        <ProgressRing value={me.progress} max={challenge.target} label="Your progress">
+          <strong>
+            <CountUp value={me.progress} format={formatCompact} />
+          </strong>
+          <span>of {formatAmount(challenge.metric, challenge.target, true)}</span>
+        </ProgressRing>
+        <div className="grow">
+          <p className="label">{timeLeft(challenge)}</p>
+          <p className="ch-standing">{standing(challenge, user.id)}</p>
+          {challenge.members.length > 1 && (
+            <p className="page-hero-sub">{formatAmount(challenge.metric, total)} together</p>
+          )}
+        </div>
       </div>
 
       {reached && (
@@ -124,34 +138,39 @@ export default function ChallengeView() {
       <div className="card">
         <div className="card-title">
           <h3>{ended ? 'Final results' : 'Leaderboard'}</h3>
-          <p>
-            {challenge.members.length} {challenge.members.length === 1 ? 'person' : 'people'}
-          </p>
+          {isOwner && challenge.members.length > 1 ? (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing((v) => !v)}>
+              {editing ? 'Done' : 'Edit'}
+            </button>
+          ) : (
+            <p>
+              {challenge.members.length} {challenge.members.length === 1 ? 'person' : 'people'}
+            </p>
+          )}
         </div>
+        <Podium challenge={challenge} userId={user.id} />
         <ol className="ch-board">
           {challenge.members.map((m) => {
             const isMe = m.userId === user.id
-            const rank = rankOf(challenge, m.progress)
             return (
               <li key={m.userId} className={isMe ? 'me' : undefined}>
-                <span className={`ch-place${rank === 1 ? ' first' : ''}`}>{rank ?? '–'}</span>
+                <span className="ch-place">{rankOf(challenge, m.progress) ?? '–'}</span>
                 <Avatar name={m.name} id={m.userId} />
                 <div className="grow">
-                  <div className="ch-name">
-                    <strong className="truncate">{isMe ? `${m.name} (you)` : m.name}</strong>
-                    <span className="small">{formatAmount(challenge.metric, m.progress)}</span>
-                  </div>
+                  <strong className="ch-name truncate">{isMe ? `${m.name} (you)` : m.name}</strong>
                   <ProgressBar value={m.progress} max={challenge.target} label={`${m.name}’s progress`} />
                   <p className="muted small">
-                    {m.progress >= challenge.target
-                      ? 'Goal reached'
-                      : m.trainedToday && !ended
-                        ? 'Trained today'
-                        : `${formatAmount(challenge.metric, challenge.target - m.progress)} to go`}
+                    {m.progress >= challenge.target ? 'Goal reached · ' : m.trainedToday && !ended ? 'Trained today · ' : ''}
+                    {formatAmount(challenge.metric, m.progress)}
                     {m.cheers > 0 && ` · ${m.cheers} ${m.cheers === 1 ? 'cheer' : 'cheers'}`}
                   </p>
                 </div>
-                {!isMe && !ended && (
+                {!isMe && editing && (
+                  <button type="button" className="btn btn-danger btn-sm" aria-label={`Remove ${m.name}`} onClick={() => remove(m)}>
+                    Remove
+                  </button>
+                )}
+                {!isMe && !editing && !ended && (
                   <button
                     type="button"
                     className={`icon-btn ch-cheer${m.cheeredByMe ? ' on' : ''}`}
@@ -160,16 +179,6 @@ export default function ChallengeView() {
                     onClick={() => cheer(m)}
                   >
                     <HeartIcon />
-                  </button>
-                )}
-                {!isMe && isOwner && (
-                  <button
-                    type="button"
-                    className="icon-btn ch-remove"
-                    aria-label={`Remove ${m.name}`}
-                    onClick={() => remove(m)}
-                  >
-                    <CloseIcon />
                   </button>
                 )}
               </li>

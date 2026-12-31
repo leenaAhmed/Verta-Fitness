@@ -110,7 +110,7 @@ export default function RulerPicker({ label, unit, value, onChange, min, max, st
           <MinusIcon />
         </button>
         <p className="ruler-value" aria-hidden>
-          {value.toFixed(decimals)}
+          {value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
           <small>{unit}</small>
         </p>
         <button type="button" className="icon-btn lg" aria-label={`More ${label.toLowerCase()}`} onClick={() => move(1)}>
@@ -145,7 +145,7 @@ export default function RulerPicker({ label, unit, value, onChange, min, max, st
             <div className="ruler-ticks">
               {Array.from({ length: Math.floor(count / TICKS_PER_LABEL) + 1 }, (_, i) => (
                 <span key={i} style={{ left: i * TICKS_PER_LABEL * TICK_PX }}>
-                  {toValue(i * TICKS_PER_LABEL)}
+                  {toValue(i * TICKS_PER_LABEL).toLocaleString()}
                 </span>
               ))}
             </div>

@@ -224,6 +224,7 @@ export interface Stats {
     bodyParts: { bodyPart: string; count: number }[]
     recent: {
       id: string
+      programId: string | null
       programName: string
       dayName: string
       finishedAt: string

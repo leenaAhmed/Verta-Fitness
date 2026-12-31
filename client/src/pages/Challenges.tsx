@@ -2,44 +2,34 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { challengesApi } from '../api/endpoints'
-import Avatar from '../components/challenges/Avatar'
-import ProgressBar from '../components/challenges/ProgressBar'
+import MetricIcon from '../components/challenges/MetricIcon'
+import RaceTrack from '../components/challenges/RaceTrack'
 import { FormError } from '../components/FormBits'
 import { PlusIcon, UsersIcon } from '../components/icons'
 import Spinner from '../components/Spinner'
 import { useApi } from '../hooks/useApi'
 import { useUser } from '../hooks/useAuth'
 import type { Challenge } from '../types'
-import { formatAmount, hasEnded, rankOf, timeLeft } from '../utils/challenges'
-
-const AVATARS_SHOWN = 4
+import { formatAmount, formatCompact, hasEnded, IDEAS, standing, timeLeft } from '../utils/challenges'
 
 function ChallengeCard({ challenge }: { challenge: Challenge }) {
   const user = useUser()
   const me = challenge.members.find((m) => m.userId === user.id)!
-  const rank = rankOf(challenge, me.progress)
-  const more = challenge.members.length - AVATARS_SHOWN
 
   return (
-    <Link to={`/challenges/${challenge.id}`} className="card ch-card">
-      <div className="spread">
-        <h3>{challenge.name}</h3>
-        <span className="tag tag-accent">{timeLeft(challenge)}</span>
+    <Link to={`/challenges/${challenge.id}`} className={`page-hero ch-card metric-${challenge.metric}`}>
+      <MetricIcon metric={challenge.metric} className="ch-mark" />
+      <div className="ch-card-top">
+        <div className="grow">
+          <p className="label">{timeLeft(challenge)}</p>
+          <h2>{challenge.name}</h2>
+        </div>
+        <p className="ch-score">
+          <strong>{formatCompact(me.progress)}</strong> of {formatAmount(challenge.metric, challenge.target, true)}
+        </p>
       </div>
-      <ProgressBar value={me.progress} max={challenge.target} label={`Your progress in ${challenge.name}`} />
-      <div className="spread">
-        <span className="small">
-          <strong>{formatAmount(challenge.metric, me.progress)}</strong>
-          <span className="muted"> of {formatAmount(challenge.metric, challenge.target)}</span>
-        </span>
-        <span className="avatars">
-          {challenge.members.slice(0, AVATARS_SHOWN).map((m) => (
-            <Avatar key={m.userId} name={m.name} id={m.userId} />
-          ))}
-          {more > 0 && <span className="muted small">+{more}</span>}
-          {rank && challenge.members.length > 1 && <strong className="ch-rank">#{rank}</strong>}
-        </span>
-      </div>
+      <RaceTrack challenge={challenge} userId={user.id} />
+      <p className="ch-standing">{standing(challenge, user.id)}</p>
     </Link>
   )
 }
@@ -70,7 +60,7 @@ export default function Challenges() {
   }
 
   return (
-    <section className="stack">
+    <section className="stack library">
       <div className="spread">
         <div>
           <p className="label">Better together</p>
@@ -99,6 +89,31 @@ export default function Challenges() {
         <ChallengeCard key={c.id} challenge={c} />
       ))}
 
+      {data && (
+        <>
+          <h2 className="library-heading">Start a new one</h2>
+          <div className="swipe">
+            {IDEAS.map((idea) => (
+              <Link
+                key={idea.name}
+                className="part-card idea"
+                to={`/challenges/new?${new URLSearchParams({ name: idea.name, metric: idea.metric, days: String(idea.days), target: String(idea.target) })}`}
+              >
+                <span>
+                  <strong>{idea.name}</strong>
+                  <span className="small">
+                    {formatAmount(idea.metric, idea.target)}
+                    <br />
+                    in {idea.days} days
+                  </span>
+                </span>
+                <MetricIcon metric={idea.metric} className="part-icon" />
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
       <form className="card stack-sm" onSubmit={openInvite}>
         <h3>Got an invite?</h3>
         <FormError message={joinError} />
@@ -122,7 +137,7 @@ export default function Challenges() {
         </div>
       </form>
 
-      {ended.length > 0 && <h3>Finished</h3>}
+      {ended.length > 0 && <h2 className="library-heading">Finished</h2>}
       {ended.map((c) => (
         <ChallengeCard key={c.id} challenge={c} />
       ))}

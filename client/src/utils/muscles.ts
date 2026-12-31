@@ -70,6 +70,10 @@ const NAME_TO_REGION: Record<string, Region> = {
   spine: 'lowerBack',
 }
 
+/** The regions some muscles belong to, one entry per muscle. */
+export const regionsOf = (names: string[]) =>
+  names.map((n) => NAME_TO_REGION[n.toLowerCase()]).filter((r) => r !== undefined)
+
 /** 2 = main muscle worked, 1 = also worked. */
 export function muscleLevels(primary: string[], secondary: string[]) {
   const levels = new Map<Region, 1 | 2>()

@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-
 interface ChoiceGroupProps<T extends string> {
   label: string
   value: T | null
@@ -27,40 +25,6 @@ export function ChoiceGroup<T extends string>({ label, value, options, onChange 
         ))}
       </div>
     </div>
-  )
-}
-
-interface NumberFieldProps {
-  label: string
-  unit: string
-  value: string
-  onChange: (value: string) => void
-  min: number
-  max: number
-  step?: number
-  hint?: ReactNode
-}
-
-export function NumberField({ label, unit, value, onChange, min, max, step = 0.1, hint }: NumberFieldProps) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      <div className="input-suffix">
-        <input
-          className="input"
-          type="number"
-          inputMode="decimal"
-          required
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-        <em>{unit}</em>
-      </div>
-      {hint && <small>{hint}</small>}
-    </label>
   )
 }
 
