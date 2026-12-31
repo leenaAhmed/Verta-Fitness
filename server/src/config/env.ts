@@ -19,7 +19,8 @@ export const env = {
   databaseAuthToken: process.env.DATABASE_AUTH_TOKEN || undefined,
   jwtSecret: jwtSecret(),
   // Exercise GIFs/images (© Gym visual) are loaded from here at runtime.
+  // Pinned to a commit: the repo replaced these files with a different library on 2026-12-31.
   exerciseMediaBaseUrl:
     process.env.EXERCISE_MEDIA_BASE_URL ??
-    'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/',
+    'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/7455efae41b330c265e7cd4b78dfa848e7ce5ebd/',
 }

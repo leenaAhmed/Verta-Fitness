@@ -98,6 +98,23 @@ export default function Profile() {
           </div>
         </div>
       </div>
+
+      <div className="card stack-sm">
+        <h3>References</h3>
+        <p className="muted small">
+          Exercise images and animations ©{' '}
+          <a href="https://gymvisual.com/" target="_blank" rel="noreferrer">
+            Gym visual
+          </a>
+        </p>
+        <p className="muted small">
+          Exercise names and instructions:{' '}
+          <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noreferrer">
+            exercises-dataset
+          </a>{' '}
+          © Hasan Emir Yıldırım, MIT License
+        </p>
+      </div>
     </section>
   )
 }

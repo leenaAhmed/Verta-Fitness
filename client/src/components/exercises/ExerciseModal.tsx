@@ -4,7 +4,6 @@ import { useApi } from '../../hooks/useApi'
 import Modal, { Lightbox } from '../Modal'
 import Spinner from '../Spinner'
 import ExerciseMedia from './ExerciseMedia'
-import MediaCredit from './MediaCredit'
 
 interface Props {
   exerciseId: string | null
@@ -41,7 +40,6 @@ export default function ExerciseModal({ exerciseId, onClose, notes, footer }: Pr
               </div>
             </button>
             <p className="muted small">Tap the animation to see it full size.</p>
-            <MediaCredit />
           </div>
           <div className="stack">
             <div className="tags">

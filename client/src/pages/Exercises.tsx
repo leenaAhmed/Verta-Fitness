@@ -3,7 +3,6 @@ import ExerciseFiltersBar from '../components/exercises/ExerciseFiltersBar'
 import { emptyFilters, type FilterValues } from '../components/exercises/filters'
 import ExerciseMedia from '../components/exercises/ExerciseMedia'
 import ExerciseModal from '../components/exercises/ExerciseModal'
-import MediaCredit from '../components/exercises/MediaCredit'
 import { useExerciseSearch } from '../hooks/useExerciseSearch'
 
 export default function Exercises() {
@@ -19,7 +18,6 @@ export default function Exercises() {
           <h1>Exercises</h1>
           <p>Tap an exercise to see how to do it.</p>
         </div>
-        <MediaCredit />
       </div>
 
       <ExerciseFiltersBar value={filters} onChange={setFilters} />

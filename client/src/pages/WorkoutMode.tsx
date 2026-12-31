@@ -4,7 +4,6 @@ import { errorMessage } from '../api/client'
 import { workoutsApi } from '../api/endpoints'
 import ExerciseMedia from '../components/exercises/ExerciseMedia'
 import ExerciseModal from '../components/exercises/ExerciseModal'
-import MediaCredit from '../components/exercises/MediaCredit'
 import { CheckIcon, ChevronLeftIcon, CloseIcon, InfoIcon, RestoreIcon } from '../components/icons'
 import AlertDialog from '../components/AlertDialog'
 import { Lightbox } from '../components/Modal'
@@ -401,10 +400,6 @@ export default function WorkoutMode() {
             Next exercise
           </button>
         )}
-      </div>
-
-      <div style={{ marginTop: 20 }}>
-        <MediaCredit />
       </div>
 
       {restLeft !== null && (

@@ -7,7 +7,7 @@ React + Vite client, Express API, SQLite database.
 
 ## Brand
 
-- Colours: cream `#f6f0e5` and forest green `#24402e` (light, default); dark forest `#0b130e` with sage `#a9cfa6` in iOS Dark Mode. All colours are tokens at the top of `client/src/index.css`.
+- Colours: white surfaces on soft cream `#f8f6f0` with a forest green `#24402e` accent. The app is light only, to match the white background of the exercise media. All colours are tokens at the top of `client/src/index.css`.
 - Wordmark and page titles: **Libre Caslon Text** (bundled via `@fontsource`, OFL licence).
 - Logo files: `design/brand/` (source artwork); generated app icons in `client/public/icons/` and `client/public/brand/`.
 
@@ -26,10 +26,9 @@ React + Vite client, Express API, SQLite database.
   survives closing the app ("Workout restored"), and a floating bar leads back to it.
 - **Analytics**: weight trend, BMI, workouts per week, weekly streak, time trained,
   volume lifted (kg × reps), personal bests and muscles trained.
-- **iPhone app**: dark, mobile-first UI with a bottom tab bar; installable from Safari
+- **iPhone app**: light, mobile-first UI with a bottom tab bar; installable from Safari
   (Add to Home Screen) and opens full screen with its own icon.
-- **Exercise media on black**: the white background of the GIFs/images is removed in the
-  browser (`client/src/utils/mediaKnockout.ts`).
+- **References**: credits for the exercise media and data are on the Profile page.
 
 ## Structure
 
@@ -85,7 +84,7 @@ Exercise data comes from
 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset).
 The text (names, muscles, instructions) is MIT-licensed. The **GIFs and images are
 © Gym visual** and are *not* covered by that license. The app loads them from the dataset
-repo and shows the required credit. **Before releasing the app publicly, get a license
+repo and shows the required credit on the Profile page (References). **Before releasing the app publicly, get a license
 from [Gym visual](https://gymvisual.com/) or replace the media with your own.** The media
 URL is configurable with `EXERCISE_MEDIA_BASE_URL`. See `server/data/README.md`.
 

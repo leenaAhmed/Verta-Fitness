@@ -7,7 +7,6 @@ import ExerciseFiltersBar from './ExerciseFiltersBar'
 import { emptyFilters, type FilterValues } from './filters'
 import ExerciseMedia from './ExerciseMedia'
 import ExerciseModal from './ExerciseModal'
-import MediaCredit from './MediaCredit'
 
 interface Props {
   open: boolean
@@ -41,10 +40,7 @@ export default function ExercisePicker({ open, title, onClose, onPick }: Props) 
     >
       <ExerciseFiltersBar value={filters} onChange={setFilters} />
       {error && <p className="form-error">{error}</p>}
-      <div className="spread">
-        <p className="muted small">{loading && !items.length ? 'Searching…' : `${total} exercises`}</p>
-        <MediaCredit />
-      </div>
+      <p className="muted small">{loading && !items.length ? 'Searching…' : `${total} exercises`}</p>
       <div className="pick-list">
         {items.map((e) => (
           <div key={e.id} className="pick-item">

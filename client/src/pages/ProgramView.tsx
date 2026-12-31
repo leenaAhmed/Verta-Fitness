@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { programsApi } from '../api/endpoints'
 import ExerciseModal from '../components/exercises/ExerciseModal'
-import MediaCredit from '../components/exercises/MediaCredit'
 import ExerciseRow from '../components/programs/ExerciseRow'
 import Spinner from '../components/Spinner'
 import { useApi } from '../hooks/useApi'
@@ -79,7 +78,6 @@ export default function ProgramView() {
         </div>
       ))}
 
-      <MediaCredit />
       <ExerciseModal exerciseId={open?.exerciseId ?? null} notes={open?.notes} onClose={() => setOpen(null)} />
     </section>
   )
