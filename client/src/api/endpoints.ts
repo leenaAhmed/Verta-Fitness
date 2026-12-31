@@ -16,7 +16,6 @@ import type {
   Stats,
   User,
   WeightLog,
-  Workout,
 } from '../types'
 
 export const authApi = {
@@ -64,7 +63,6 @@ export const programsApi = {
 }
 
 export const workoutsApi = {
-  list: (limit = 20) => api.get<Workout[]>('/workouts', { limit }),
   /** Finish times of workouts in a year (used for the gym-days grid). */
   days: (year: number) => api.get<string[]>('/workouts/days', { year }),
   history: (exerciseIds: string[]) =>

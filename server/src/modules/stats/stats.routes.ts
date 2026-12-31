@@ -77,7 +77,11 @@ router.get('/', async (req, res) => {
   // Strength: volume (kg × reps) and the best set per exercise
   const totalVolumeKg = Math.round(sets.reduce((sum, s) => sum + s.weightKg * s.reps, 0))
   const byExercise = new Map<string, typeof sets>()
-  for (const s of sets) byExercise.set(s.exerciseId, [...(byExercise.get(s.exerciseId) ?? []), s])
+  for (const s of sets) {
+    const list = byExercise.get(s.exerciseId)
+    if (list) list.push(s)
+    else byExercise.set(s.exerciseId, [s])
+  }
   const personalBests = [...byExercise]
     .map(([exerciseId, list]) => {
       const best = bestSet(list)!

@@ -113,13 +113,19 @@ router.post('/', async (req, res) => {
   startedMs = Math.max(startedMs, finishedMs - MAX_WORKOUT_MS)
 
   // Keep only exercises from this day that have at least one set, in order.
+  // One that is in the day twice is saved once, with the sets of both.
   const dayExerciseIds = new Set(day.exercises.map((e) => e.exerciseId))
-  const seen = new Set<string>()
-  const exercises = input.exercises.filter((e) => {
-    if (!dayExerciseIds.has(e.exerciseId) || !e.sets.length || seen.has(e.exerciseId)) return false
-    seen.add(e.exerciseId)
-    return true
-  })
+  const byId = new Map<string, (typeof input.exercises)[number]>()
+  for (const e of input.exercises) {
+    if (!dayExerciseIds.has(e.exerciseId) || !e.sets.length) continue
+    const same = byId.get(e.exerciseId)
+    byId.set(e.exerciseId, {
+      ...e,
+      sets: [...(same?.sets ?? []), ...e.sets],
+      note: [same?.note, e.note].filter(Boolean).join('\n') || undefined,
+    })
+  }
+  const exercises = [...byId.values()]
   if (!exercises.length) throw new HttpError(400, 'Log at least one set')
 
   // Personal records: compare against the best set from earlier workouts.

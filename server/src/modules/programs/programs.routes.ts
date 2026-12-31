@@ -78,10 +78,7 @@ router.post('/from-template/:templateId', async (req, res) => {
 
 /** The user's programs with days and exercises (for the Training screen). */
 router.get('/', async (req, res) => {
-  const userId = currentUserId(req)
-  const summaries = await listPrograms(userId)
-  const programs = await Promise.all(summaries.map((p) => getProgram(userId, p.id)))
-  res.json(programs.filter(Boolean))
+  res.json(await listPrograms(currentUserId(req)))
 })
 
 router.post('/', async (req, res) => {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { InStatement } from '@libsql/client'
-import { all, db, first, now } from '../../lib/db.js'
+import { all, db, now } from '../../lib/db.js'
 import { getExercise, toSummary } from '../exercises/exercises.data.js'
 import type { Goal } from '../users/users.repository.js'
 
@@ -40,33 +40,11 @@ function deleteDays(programId: string): InStatement[] {
   ]
 }
 
-export async function listPrograms(userId: string) {
-  return all(
-    {
-      sql: `SELECT p.id, p.name, p.description, p.goal, p.template_id, p.updated_at,
-              (SELECT COUNT(*) FROM program_days d WHERE d.program_id = p.id) AS day_count,
-              (SELECT COUNT(*) FROM program_exercises e
-                 JOIN program_days d ON d.id = e.day_id WHERE d.program_id = p.id) AS exercise_count
-            FROM programs p WHERE p.user_id = ? ORDER BY p.updated_at DESC`,
-      args: [userId],
-    },
-    (r) => ({
-      id: String(r.id),
-      name: String(r.name),
-      description: String(r.description),
-      goal: (r.goal as Goal | null) ?? null,
-      templateId: (r.template_id as string | null) ?? null,
-      updatedAt: String(r.updated_at),
-      dayCount: Number(r.day_count),
-      exerciseCount: Number(r.exercise_count),
-    }),
-  )
-}
-
-export async function getProgram(userId: string, id: string) {
-  const program = await first(
-    { sql: 'SELECT * FROM programs WHERE id = ? AND user_id = ?', args: [id, userId] },
-    (r) => ({
+/** Programs matching a condition on `programs p`, with their days and exercises. Newest first. */
+async function loadPrograms(where: string, args: string[]) {
+  // Always three queries, however many programs there are: a hosted database is a round trip away.
+  const [programs, days, items] = await Promise.all([
+    all({ sql: `SELECT p.* FROM programs p WHERE ${where} ORDER BY p.updated_at DESC`, args }, (r) => ({
       id: String(r.id),
       name: String(r.name),
       description: String(r.description),
@@ -74,24 +52,23 @@ export async function getProgram(userId: string, id: string) {
       templateId: (r.template_id as string | null) ?? null,
       createdAt: String(r.created_at),
       updatedAt: String(r.updated_at),
-    }),
-  )
-  if (!program) return null
-
-  const [days, items] = await Promise.all([
+    })),
     all(
       {
-        sql: 'SELECT id, name FROM program_days WHERE program_id = ? ORDER BY position',
-        args: [id],
+        sql: `SELECT d.id, d.name, d.program_id FROM program_days d
+              JOIN programs p ON p.id = d.program_id
+              WHERE ${where} ORDER BY d.position`,
+        args,
       },
-      (r) => ({ id: String(r.id), name: String(r.name) }),
+      (r) => ({ id: String(r.id), name: String(r.name), programId: String(r.program_id) }),
     ),
     all(
       {
         sql: `SELECT e.id, e.day_id, e.exercise_id, e.notes FROM program_exercises e
               JOIN program_days d ON d.id = e.day_id
-              WHERE d.program_id = ? ORDER BY e.position`,
-        args: [id],
+              JOIN programs p ON p.id = d.program_id
+              WHERE ${where} ORDER BY e.position`,
+        args,
       },
       (r) => ({
         id: String(r.id),
@@ -102,18 +79,27 @@ export async function getProgram(userId: string, id: string) {
     ),
   ])
 
-  return {
+  return programs.map((program) => ({
     ...program,
-    days: days.map((day) => ({
-      ...day,
-      exercises: items
-        .filter((item) => item.dayId === day.id)
-        .map(({ dayId: _dayId, ...item }) => {
-          const exercise = getExercise(item.exerciseId)
-          return { ...item, exercise: exercise ? toSummary(exercise) : null }
-        }),
-    })),
-  }
+    days: days
+      .filter((day) => day.programId === program.id)
+      .map(({ programId: _programId, ...day }) => ({
+        ...day,
+        exercises: items
+          .filter((item) => item.dayId === day.id)
+          .map(({ dayId: _dayId, ...item }) => {
+            const exercise = getExercise(item.exerciseId)
+            return { ...item, exercise: exercise ? toSummary(exercise) : null }
+          }),
+      })),
+  }))
+}
+
+export const listPrograms = (userId: string) => loadPrograms('p.user_id = ?', [userId])
+
+export async function getProgram(userId: string, id: string) {
+  const [program] = await loadPrograms('p.id = ? AND p.user_id = ?', [id, userId])
+  return program ?? null
 }
 
 export async function createProgram(userId: string, input: ProgramInput) {

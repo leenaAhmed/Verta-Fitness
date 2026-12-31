@@ -7,7 +7,9 @@ import ExerciseModal from '../components/exercises/ExerciseModal'
 import { CheckIcon, ChevronLeftIcon, CloseIcon, InfoIcon, RestoreIcon } from '../components/icons'
 import AlertDialog from '../components/AlertDialog'
 import { Lightbox } from '../components/Modal'
+import RestBar from '../components/workout/RestBar'
 import SessionComplete from '../components/workout/SessionComplete'
+import SetsTable from '../components/workout/SetsTable'
 import type { FinishedWorkout } from '../types'
 import {
   activeWorkout,
@@ -19,8 +21,6 @@ import {
   type SetEntry,
 } from '../utils/activeWorkout'
 import { formatClock, formatNumber, formatShortDate } from '../utils/format'
-
-const REST_STEP_MS = 15_000
 
 /** Keeps only digits and one decimal point (a comma counts as a point). */
 const cleanNumber = (value: string, decimals: boolean) => {
@@ -302,76 +302,14 @@ export default function WorkoutMode() {
         </p>
       )}
 
-      <div className="sets" role="table" aria-label="Sets">
-        <div className="sets-row head label" role="row">
-          <span role="columnheader">#</span>
-          <span role="columnheader">Kg</span>
-          <span role="columnheader">Reps</span>
-          <span role="columnheader">Prev</span>
-          <span role="columnheader">
-            <span className="sr-only">Done</span>
-          </span>
-        </div>
-        {ex.sets.map((s, i) => {
-          const prev = ex.history.last?.sets[i]
-          const state = i === activeSet ? 'active' : s.done ? 'done' : 'upcoming'
-          const edit = () => setEditing({ ex: index, set: i })
-          return (
-            <div key={i} className={`sets-row ${state}`} role="row">
-              <span className="n">{i + 1}</span>
-              {state === 'active' ? (
-                <>
-                  <input
-                    inputMode="decimal"
-                    placeholder={weightOptional(ex) ? '0' : '–'}
-                    aria-label={`Set ${i + 1} weight in kg`}
-                    value={s.weight}
-                    onChange={(e) => setValue(i, 'weight', e.target.value)}
-                  />
-                  <input
-                    inputMode="numeric"
-                    placeholder="–"
-                    aria-label={`Set ${i + 1} reps`}
-                    value={s.reps}
-                    onChange={(e) => setValue(i, 'reps', e.target.value)}
-                  />
-                </>
-              ) : (
-                <>
-                  <button type="button" className="cell" aria-label={`Edit set ${i + 1} weight`} onClick={edit}>
-                    {s.weight || '–'}
-                  </button>
-                  <button type="button" className="cell" aria-label={`Edit set ${i + 1} reps`} onClick={edit}>
-                    {s.reps || '–'}
-                  </button>
-                </>
-              )}
-              <span className="prev">{prev ? `${formatNumber(prev.weightKg)}×${prev.reps}` : '–'}</span>
-              {state === 'active' ? (
-                <button
-                  type="button"
-                  className="set-check primary"
-                  aria-label={`Complete set ${i + 1}`}
-                  onClick={() => completeSet(i)}
-                >
-                  <CheckIcon />
-                </button>
-              ) : s.done ? (
-                <button
-                  type="button"
-                  className="set-check on"
-                  aria-label={`Set ${i + 1} done. Tap to undo`}
-                  onClick={() => undoSet(i)}
-                >
-                  <CheckIcon />
-                </button>
-              ) : (
-                <span />
-              )}
-            </div>
-          )
-        })}
-      </div>
+      <SetsTable
+        exercise={ex}
+        activeSet={activeSet}
+        onEdit={(set) => setEditing({ ex: index, set })}
+        onChange={setValue}
+        onComplete={completeSet}
+        onUndo={undoSet}
+      />
 
       <label className="note-field" style={{ display: 'block' }}>
         <span className="sr-only">Note for {ex.name}</span>
@@ -422,20 +360,7 @@ export default function WorkoutMode() {
         )}
       </div>
 
-      {restLeft !== null && (
-        <div className={`rest-bar${restLeft < 0 ? ' over' : ''}`} role="timer" aria-label="Rest timer">
-          <span className="count">
-            {restLeft < 0 ? '−' : ''}
-            {formatClock(Math.abs(restLeft) + (restLeft > 0 ? 999 : 0))}
-          </span>
-          <button type="button" className="plus" onClick={() => changeRest(REST_STEP_MS)}>
-            +15 s
-          </button>
-          <button type="button" className="icon-btn lg" aria-label="Stop rest timer" onClick={() => changeRest(null)}>
-            <CloseIcon />
-          </button>
-        </div>
-      )}
+      {restLeft !== null && <RestBar left={restLeft} onChange={changeRest} />}
 
       <AlertDialog alert={alert} onClose={() => setAlert(null)} />
       <Lightbox src={zoomed ? ex.gifUrl : null} alt={`How to do ${ex.name}`} onClose={() => setZoomed(false)} />

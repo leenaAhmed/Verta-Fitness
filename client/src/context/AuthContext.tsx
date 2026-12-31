@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { ApiError } from '../api/client'
 import { authApi } from '../api/endpoints'
 import type { User } from '../types'
+import { activeWorkout } from '../utils/activeWorkout'
 import { AuthContext } from './authState'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -16,6 +17,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUserState(null)
       })
   }, [])
+
+  const userId = user?.id
+  useEffect(() => {
+    if (userId) activeWorkout.keepOnlyFor(userId)
+  }, [userId])
 
   const login = useCallback(async (email: string, password: string) => {
     const u = await authApi.login(email, password)

@@ -14,6 +14,8 @@ React + Vite client, Express API, SQLite database.
 ## Features
 
 - **Accounts**: email + password; the session is an httpOnly cookie (7 days).
+- **Demo**: "Try the demo" on the sign-in page opens a sample account with 20 weeks of
+  workouts. Each visitor gets their own; it is deleted after a day.
 - **Onboarding & profile**: gender, height, weight and main goal (lose weight, build
   muscle, get stronger, stay fit). Weight changes are kept as a history.
 - **Exercises**: 1,324 exercises with animated demonstrations, search and filters by body
@@ -34,6 +36,7 @@ React + Vite client, Express API, SQLite database.
 
 ```
 GYM/
+├── api/                    # Vercel entry point for the Express API
 ├── client/                 # React + Vite + TypeScript
 │   └── src/
 │       ├── api/            # fetch wrapper + typed endpoints
@@ -51,7 +54,7 @@ GYM/
         ├── config/         # env vars
         ├── lib/            # SQLite client + schema, HTTP helpers
         ├── middleware/     # auth, error handling
-        ├── modules/        # auth, profile, exercises, programs, workouts, stats
+        ├── modules/        # auth, demo, profile, exercises, programs, workouts, stats
         └── routes/         # mounts all module routers under /api
 ```
 

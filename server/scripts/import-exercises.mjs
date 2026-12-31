@@ -8,8 +8,9 @@
 // copied: it is © Gym visual and is loaded from the dataset repo at runtime.
 import { readFile, writeFile } from 'node:fs/promises'
 
+// Pinned: the repo switched to a different library and format on 2026-12-31.
 const SOURCE_URL =
-  'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/data/exercises.json'
+  'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/7455efae41b330c265e7cd4b78dfa848e7ce5ebd/data/exercises.json'
 const OUT = new URL('../data/exercises.json', import.meta.url)
 
 const localPath = process.argv[2]

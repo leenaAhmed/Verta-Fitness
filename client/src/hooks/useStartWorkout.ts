@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import type { Program } from '../types'
 import { activeWorkout, startWorkout } from '../utils/activeWorkout'
+import { useUser } from './useAuth'
 
 /** Starts (or resumes) a workout for a program day and opens workout mode. */
 export function useStartWorkout() {
+  const user = useUser()
   const navigate = useNavigate()
   const [startingDay, setStartingDay] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -26,7 +28,7 @@ export function useStartWorkout() {
     setStartingDay(dayId)
     setError(null)
     try {
-      await startWorkout(program, dayId)
+      await startWorkout(user.id, program, dayId)
       navigate('/workout')
     } catch (err) {
       setError(errorMessage(err))

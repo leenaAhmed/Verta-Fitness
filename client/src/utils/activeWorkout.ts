@@ -25,6 +25,8 @@ export interface ActiveExercise {
 }
 
 export interface ActiveWorkout {
+  /** Whose workout this is. Missing in workouts saved by older versions of the app. */
+  userId?: string
   programId: string
   dayId: string
   programName: string
@@ -84,6 +86,10 @@ export const activeWorkout = {
     restored = false
     emit()
   },
+  /** Drops a workout left on this device by another account. */
+  keepOnlyFor(userId: string) {
+    if (state?.userId && state.userId !== userId) this.clear()
+  },
   wasRestored: () => restored,
   dismissRestored() {
     restored = false
@@ -95,7 +101,7 @@ export function useActiveWorkout() {
 }
 
 /** Builds a new workout from a program day, prefilled from the user's history. */
-export async function startWorkout(program: Program, dayId: string) {
+export async function startWorkout(userId: string, program: Program, dayId: string) {
   const day = program.days.find((d) => d.id === dayId)
   if (!day) throw new Error('This workout day no longer exists')
   const items = day.exercises.filter((e) => e.exercise)
@@ -103,6 +109,7 @@ export async function startWorkout(program: Program, dayId: string) {
   const now = new Date().toISOString()
 
   state = {
+    userId,
     programId: program.id,
     dayId,
     programName: program.name,
@@ -114,7 +121,9 @@ export async function startWorkout(program: Program, dayId: string) {
     exercises: items.map((item) => {
       const plan = parsePlan(item.notes)
       const h = history[item.exerciseId] ?? { last: null, best: null, lastNote: null }
-      const count = Math.max(plan.sets, h.last?.sets.length ?? 0)
+      // An exercise that is in the day twice shares one history, so its length says nothing here.
+      const isRepeated = items.filter((x) => x.exerciseId === item.exerciseId).length > 1
+      const count = isRepeated ? plan.sets : Math.max(plan.sets, h.last?.sets.length ?? 0)
       return {
         exerciseId: item.exerciseId,
         name: item.exercise!.name,
