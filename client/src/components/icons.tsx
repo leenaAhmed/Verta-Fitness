@@ -18,6 +18,15 @@ export const DumbbellIcon = (p: P) => (
 export const HomeIcon = (p: P) => (
   <svg {...base} {...p}><path d="m3.5 11 8.5-7 8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20" /></svg>
 )
+export const MinusIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M5 12h14" /></svg>
+)
+export const PencilIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" /></svg>
+)
+export const TargetIcon = (p: P) => (
+  <svg {...base} {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg>
+)
 export const UserIcon = (p: P) => (
   <svg {...base} {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
 )
