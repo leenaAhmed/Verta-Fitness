@@ -63,7 +63,7 @@ export default function Onboarding() {
           <h2 style={{ marginTop: 4 }}>
             {step === 0 && `Welcome, ${user.name}! Let's set up your profile`}
             {step === 1 && 'How tall are you, and how much do you weigh?'}
-            {step === 2 && 'What is your main goal at the gym?'}
+            {step === 2 && 'What is your main goal?'}
           </h2>
         </div>
 

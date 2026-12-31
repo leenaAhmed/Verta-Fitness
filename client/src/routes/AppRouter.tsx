@@ -3,7 +3,11 @@ import Layout from '../components/layout/Layout'
 import RequireAuth, { GuestOnly } from '../components/RequireAuth'
 import { AuthProvider } from '../context/AuthContext'
 import Analytics from '../pages/Analytics'
+import ChallengeCreate from '../pages/ChallengeCreate'
+import Challenges from '../pages/Challenges'
+import ChallengeView from '../pages/ChallengeView'
 import Exercises from '../pages/Exercises'
+import JoinChallenge from '../pages/JoinChallenge'
 import Login from '../pages/Login'
 import NotFound from '../pages/NotFound'
 import Onboarding from '../pages/Onboarding'
@@ -24,6 +28,9 @@ export default function AppRouter() {
             <Route path="register" element={<Register />} />
           </Route>
 
+          {/* invite links work signed in or out */}
+          <Route path="join/:code" element={<JoinChallenge />} />
+
           <Route element={<RequireAuth />}>
             <Route path="onboarding" element={<Onboarding />} />
             {/* full screen, no tab bar */}
@@ -36,6 +43,9 @@ export default function AppRouter() {
               <Route path="programs/new" element={<ProgramEditor />} />
               <Route path="programs/:id" element={<ProgramView />} />
               <Route path="programs/:id/edit" element={<ProgramEditor />} />
+              <Route path="challenges" element={<Challenges />} />
+              <Route path="challenges/new" element={<ChallengeCreate />} />
+              <Route path="challenges/:id" element={<ChallengeView />} />
               <Route path="profile" element={<Profile />} />
               <Route path="*" element={<NotFound />} />
             </Route>

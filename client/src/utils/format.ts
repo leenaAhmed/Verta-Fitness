@@ -24,6 +24,10 @@ export const formatShortDate = (iso: string) =>
 export const formatNumber = (n: number, digits = 1) =>
   n.toLocaleString(undefined, { maximumFractionDigits: digits })
 
+/** "40 kg × 8", or "15 reps" when no weight was used. */
+export const formatSet = (s: { weightKg: number; reps: number }) =>
+  s.weightKg > 0 ? `${formatNumber(s.weightKg)} kg × ${s.reps}` : `${s.reps} reps`
+
 export function formatDuration(totalMinutes: number) {
   if (totalMinutes < 60) return `${totalMinutes} min`
   const h = Math.floor(totalMinutes / 60)

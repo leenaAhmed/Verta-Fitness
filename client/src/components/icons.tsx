@@ -15,8 +15,17 @@ type P = SVGProps<SVGSVGElement>
 export const DumbbellIcon = (p: P) => (
   <svg {...base} {...p}><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" /></svg>
 )
+export const HomeIcon = (p: P) => (
+  <svg {...base} {...p}><path d="m3.5 11 8.5-7 8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20" /></svg>
+)
 export const UserIcon = (p: P) => (
   <svg {...base} {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+)
+export const UsersIcon = (p: P) => (
+  <svg {...base} {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8" /></svg>
+)
+export const HeartIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /></svg>
 )
 export const UpIcon = (p: P) => (
   <svg {...base} {...p}><path d="m6 15 6-6 6 6" /></svg>

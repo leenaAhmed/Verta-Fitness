@@ -29,3 +29,27 @@ export async function shareText(title: string, text: string): Promise<'shared' |
   area.remove()
   return ok ? 'copied' : 'failed'
 }
+
+/** Whether the share sheet can take an image (it can on iPhone and Android; often not on a computer). */
+export function canShareFile(file: File) {
+  return typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
+}
+
+/** Opens the share sheet with an image: WhatsApp, Instagram, Save Image… */
+export async function shareFile(file: File): Promise<'shared' | 'cancelled' | 'failed'> {
+  try {
+    await navigator.share({ files: [file] })
+    return 'shared'
+  } catch (err) {
+    return err instanceof DOMException && err.name === 'AbortError' ? 'cancelled' : 'failed'
+  }
+}
+
+export function downloadFile(file: File) {
+  const url = URL.createObjectURL(file)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = file.name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}

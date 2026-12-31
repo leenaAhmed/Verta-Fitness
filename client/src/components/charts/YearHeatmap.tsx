@@ -13,7 +13,7 @@ interface Props {
   highlight?: string
 }
 
-/** One square per day of the year (weeks as columns, Monday on top); gym days are lit. */
+/** One square per day of the year (weeks as columns, Monday on top); workout days are lit. */
 export default function YearHeatmap({ year, days, highlight }: Props) {
   const [ref, width] = useElementWidth<HTMLDivElement>(320)
   const first = new Date(year, 0, 1)
@@ -45,7 +45,7 @@ export default function YearHeatmap({ year, days, highlight }: Props) {
         width={width}
         height={height}
         role="img"
-        aria-label={`${lit.length} gym days in ${year}`}
+        aria-label={`${lit.length} workout days in ${year}`}
       >
         {monthStarts.map((m) => (
           <text key={m.label} x={m.x} y={9} className="hm-month">
@@ -70,7 +70,7 @@ export default function YearHeatmap({ year, days, highlight }: Props) {
       </svg>
       {lit.length > 0 && (
         <details className="table-toggle">
-          <summary>Show gym days as a list</summary>
+          <summary>Show workout days as a list</summary>
           <p className="small" style={{ marginTop: 6 }}>
             {lit.map((c) => formatDate(c.date.toISOString())).join(' · ')}
           </p>

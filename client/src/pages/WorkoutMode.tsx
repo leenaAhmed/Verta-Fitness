@@ -20,7 +20,7 @@ import {
   type SetEntry,
 } from '../utils/activeWorkout'
 import { ask, toast } from '../utils/dialogs'
-import { formatClock, formatNumber, formatShortDate } from '../utils/format'
+import { formatClock, formatSet, formatShortDate } from '../utils/format'
 
 /** Keeps only digits and one decimal point (a comma counts as a point). */
 const cleanNumber = (value: string, decimals: boolean) => {
@@ -308,7 +308,7 @@ export default function WorkoutMode() {
         </div>
         <div>
           <span className="label">Best</span>
-          <strong>{best ? `${formatNumber(best.weightKg)} kg × ${best.reps}` : 'None yet'}</strong>
+          <strong>{best ? formatSet(best) : 'None yet'}</strong>
         </div>
       </div>
       {ex.notes && (

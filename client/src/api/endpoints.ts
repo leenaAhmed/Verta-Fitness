@@ -1,5 +1,8 @@
 import { api } from './client'
 import type {
+  Challenge,
+  ChallengeInput,
+  ChallengeInvite,
   Exercise,
   ExerciseFilters,
   ExerciseHistory,
@@ -63,7 +66,9 @@ export const programsApi = {
 }
 
 export const workoutsApi = {
-  /** Finish times of workouts in a year (used for the gym-days grid). */
+  /** The summary of a workout finished earlier. */
+  get: (id: string) => api.get<FinishedWorkout>(`/workouts/${id}`),
+  /** Finish times of workouts in a year (used for the year grid). */
   days: (year: number) => api.get<string[]>('/workouts/days', { year }),
   history: (exerciseIds: string[]) =>
     api.get<Record<string, ExerciseHistory>>('/workouts/history', { exerciseIds: exerciseIds.join(',') }),
@@ -74,6 +79,18 @@ export const workoutsApi = {
     finishedAt: string
     exercises: { exerciseId: string; sets: LoggedSet[]; note?: string }[]
   }) => api.post<FinishedWorkout>('/workouts', input),
+}
+
+export const challengesApi = {
+  list: () => api.get<Challenge[]>('/challenges'),
+  get: (id: string) => api.get<Challenge>(`/challenges/${id}`),
+  create: (input: ChallengeInput) => api.post<Challenge>('/challenges', input),
+  /** What an invite code leads to. Works signed out. */
+  invite: (code: string) => api.get<ChallengeInvite>(`/challenges/invite/${encodeURIComponent(code)}`),
+  join: (code: string) => api.post<Challenge>('/challenges/join', { code }),
+  cheer: (id: string, userId: string) => api.post<Challenge>(`/challenges/${id}/cheers`, { userId }),
+  removeMember: (id: string, userId: string) => api.delete(`/challenges/${id}/members/${userId}`),
+  remove: (id: string) => api.delete(`/challenges/${id}`),
 }
 
 export const statsApi = {

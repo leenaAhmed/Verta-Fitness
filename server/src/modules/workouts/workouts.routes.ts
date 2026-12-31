@@ -2,10 +2,20 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { HttpError, parse } from '../../lib/http.js'
 import { currentUserId, requireAuth } from '../../middleware/auth.js'
-import { getExercise } from '../exercises/exercises.data.js'
+import { getExercise, needsNoEquipment } from '../exercises/exercises.data.js'
 import { getProgram } from '../programs/programs.repository.js'
 import { findUserById } from '../users/users.repository.js'
-import { bestSet, durationMinutes, lastNotes, listSets, listWorkouts, recordWorkout } from './workouts.repository.js'
+import {
+  bestSet,
+  durationMinutes,
+  getWorkout,
+  lastNotes,
+  listSets,
+  listWorkouts,
+  recordWorkout,
+  type SetInput,
+  type Workout,
+} from './workouts.repository.js'
 
 const MAX_WORKOUT_MS = 6 * 60 * 60 * 1000 // longer workouts are capped to 6 hours
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000 // a workout must have started in the last week
@@ -36,6 +46,47 @@ const finishSchema = z.object({
 // Estimated energy use for resistance training (MET ≈ 5). Shown as "kcal (est.)".
 const STRENGTH_MET = 5
 const DEFAULT_WEIGHT_KG = 70
+
+type ExerciseSet = SetInput & { exerciseId: string }
+
+/** Totals, muscles and personal records of a finished workout. */
+function summarize(workout: Workout, sets: ExerciseSet[], previousSets: ExerciseSet[], bodyWeightKg?: number | null) {
+  const records = workout.exerciseIds
+    .map((id) => {
+      const now = bestSet(sets.filter((s) => s.exerciseId === id))
+      const before = bestSet(previousSets.filter((s) => s.exerciseId === id))
+      if (!now || !before) return null
+      // Without weights, more reps is the record.
+      const moreReps = now.weightKg === 0 && before.weightKg === 0 && now.reps > before.reps
+      if (now.weightKg <= before.weightKg && !moreReps) return null
+      return {
+        exerciseId: id,
+        name: getExercise(id)?.name ?? id,
+        weightKg: now.weightKg,
+        reps: now.reps,
+        previous: { weightKg: before.weightKg, reps: before.reps },
+      }
+    })
+    .filter((r) => r !== null)
+    .sort((a, b) => b.weightKg - b.previous.weightKg - (a.weightKg - a.previous.weightKg))
+  const hours = (Date.parse(workout.finishedAt) - Date.parse(workout.startedAt)) / 3_600_000
+  const trained = workout.exerciseIds.map((id) => getExercise(id)).filter((e) => e !== null)
+
+  return {
+    ...workout,
+    durationMin: durationMinutes(workout),
+    setCount: sets.length,
+    reps: sets.reduce((sum, s) => sum + s.reps, 0),
+    volumeKg: Math.round(sets.reduce((sum, s) => sum + s.weightKg * s.reps, 0)),
+    kcal: Math.round(STRENGTH_MET * (bodyWeightKg ?? DEFAULT_WEIGHT_KG) * hours),
+    records,
+    noEquipment: trained.length > 0 && trained.every(needsNoEquipment),
+    muscles: {
+      primary: [...new Set(trained.map((e) => e.target))],
+      secondary: [...new Set(trained.flatMap((e) => e.secondaryMuscles))],
+    },
+  }
+}
 
 const router = Router()
 router.use(requireAuth)
@@ -128,27 +179,13 @@ router.post('/', async (req, res) => {
   const exercises = [...byId.values()]
   if (!exercises.length) throw new HttpError(400, 'Log at least one set')
 
-  // Personal records: compare against the best set from earlier workouts.
-  const previousSets = await listSets(
-    userId,
-    exercises.map((e) => e.exerciseId),
-  )
-  const records = exercises
-    .map((e) => {
-      const now = bestSet(e.sets)
-      const before = bestSet(previousSets.filter((s) => s.exerciseId === e.exerciseId))
-      if (!now || !before || now.weightKg <= before.weightKg) return null
-      return {
-        exerciseId: e.exerciseId,
-        name: getExercise(e.exerciseId)?.name ?? e.exerciseId,
-        weightKg: now.weightKg,
-        reps: now.reps,
-        previous: { weightKg: before.weightKg, reps: before.reps },
-      }
-    })
-    .filter((r) => r !== null)
-    .sort((a, b) => b.weightKg - b.previous.weightKg - (a.weightKg - a.previous.weightKg))
-
+  const [previousSets, user] = await Promise.all([
+    listSets(
+      userId,
+      exercises.map((e) => e.exerciseId),
+    ),
+    findUserById(userId),
+  ])
   const workout = await recordWorkout(
     userId,
     {
@@ -160,24 +197,24 @@ router.post('/', async (req, res) => {
     },
     exercises,
   )
-  const sets = exercises.flatMap((e) => e.sets)
-  const user = await findUserById(userId)
-  const hours = (finishedMs - startedMs) / 3_600_000
-  const trained = exercises.map((e) => getExercise(e.exerciseId)).filter((e) => e !== null)
+  const sets = exercises.flatMap((e) => e.sets.map((s) => ({ ...s, exerciseId: e.exerciseId })))
+  res.status(201).json(summarize(workout, sets, previousSets, user?.weightKg))
+})
 
-  res.status(201).json({
-    ...workout,
-    durationMin: durationMinutes(workout),
-    setCount: sets.length,
-    reps: sets.reduce((sum, s) => sum + s.reps, 0),
-    volumeKg: Math.round(sets.reduce((sum, s) => sum + s.weightKg * s.reps, 0)),
-    kcal: Math.round(STRENGTH_MET * (user?.weightKg ?? DEFAULT_WEIGHT_KG) * hours),
-    records,
-    muscles: {
-      primary: [...new Set(trained.map((e) => e.target))],
-      secondary: [...new Set(trained.flatMap((e) => e.secondaryMuscles))],
-    },
-  })
+/** The same summary for a workout finished earlier. */
+router.get('/:id', async (req, res) => {
+  const userId = currentUserId(req)
+  const workout = await getWorkout(userId, req.params.id)
+  if (!workout) throw new HttpError(404, 'Workout not found')
+  const [sets, user] = await Promise.all([listSets(userId, workout.exerciseIds), findUserById(userId)])
+  res.json(
+    summarize(
+      workout,
+      sets.filter((s) => s.workoutId === workout.id),
+      sets.filter((s) => s.workoutId !== workout.id && s.performedAt < workout.finishedAt),
+      user?.weightKg,
+    ),
+  )
 })
 
 export default router

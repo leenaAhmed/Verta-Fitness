@@ -3,13 +3,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { workoutsApi } from '../../api/endpoints'
 import { useApi } from '../../hooks/useApi'
 import type { FinishedWorkout } from '../../types'
-import { formatNumber, localDayKey } from '../../utils/format'
-import { shareText } from '../../utils/share'
+import { formatNumber, formatSet, localDayKey } from '../../utils/format'
 import BodyMap from '../BodyMap'
 import CountUp from '../CountUp'
 import YearHeatmap from '../charts/YearHeatmap'
 import { ClockIcon, FlameIcon, LayersIcon, RepeatIcon, ShareIcon, TrophyIcon } from '../icons'
 import Confetti from './Confetti'
+import ShareCardModal from './ShareCardModal'
 
 const monthDay = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
 const weekdayDate = (iso: string) =>
@@ -20,7 +20,7 @@ function durationText(w: FinishedWorkout) {
   return { min: Math.floor(s / 60), sec: s % 60 }
 }
 
-/** After finishing: first the year of gym days with today lit up, then the session summary. */
+/** After finishing: first the year of workout days with today lit up, then the session summary. */
 export default function SessionComplete({ workout }: { workout: FinishedWorkout }) {
   const [step, setStep] = useState<'days' | 'summary'>('days')
   return step === 'days' ? (
@@ -45,7 +45,7 @@ function GymDays({ workout, onContinue }: { workout: FinishedWorkout; onContinue
         <h1>Today’s square lights up</h1>
         <YearHeatmap year={year} days={days} highlight={today} />
         <p className="gym-days">
-          <strong>{data ? days.size : '…'}</strong> gym {days.size === 1 ? 'day' : 'days'} in {year}
+          <strong>{data ? days.size : '…'}</strong> workout {days.size === 1 ? 'day' : 'days'} in {year}
         </p>
         <button type="button" className="btn btn-block" onClick={onContinue} autoFocus>
           Continue
@@ -57,19 +57,11 @@ function GymDays({ workout, onContinue }: { workout: FinishedWorkout; onContinue
 
 function Summary({ workout }: { workout: FinishedWorkout }) {
   const navigate = useNavigate()
-  const [shareState, setShareState] = useState<string | null>(null)
+  const [sharing, setSharing] = useState(false)
+  // Without weights there is no volume to show off, so the reps lead.
+  const weighted = workout.volumeKg > 0
   const { min, sec } = durationText(workout)
   const record = workout.records[0]
-
-  async function share() {
-    const lines = [
-      `${workout.dayName} — Vertéa`,
-      `${formatNumber(workout.volumeKg, 0)} kg volume · ${workout.setCount} sets · ${workout.reps} reps · ${min} min`,
-      ...workout.records.map((r) => `🏆 New record: ${r.name} ${formatNumber(r.weightKg)} kg`),
-    ]
-    const result = await shareText('My workout', lines.join('\n'))
-    setShareState(result === 'copied' ? 'Copied — paste it anywhere' : result === 'failed' ? 'Could not share' : null)
-  }
 
   return (
     <div className="complete-page">
@@ -98,22 +90,24 @@ function Summary({ workout }: { workout: FinishedWorkout }) {
                 {record.name}
               </strong>
               <span className="muted small">
-                Your previous record was {formatNumber(record.previous.weightKg)} kg × {record.previous.reps}
+                Your previous record was {formatSet(record.previous)}
               </span>
             </div>
-            <strong className="record-kg">{formatNumber(record.weightKg)} kg</strong>
+            <strong className="record-kg">
+              {record.weightKg > 0 ? `${formatNumber(record.weightKg)} kg` : `${record.reps} reps`}
+            </strong>
           </div>
         )}
       </div>
 
       <div className="hero">
         <span className="hero-num">
-          <CountUp value={workout.volumeKg} format={(n) => formatNumber(n, 0)} />
+          <CountUp value={weighted ? workout.volumeKg : workout.reps} format={(n) => formatNumber(n, 0)} />
         </span>
         <span className="label">
-          Volume
+          {weighted ? 'Volume' : 'Reps'}
           <br />
-          kg
+          {weighted ? 'kg' : 'in total'}
         </span>
       </div>
 
@@ -136,9 +130,9 @@ function Summary({ workout }: { workout: FinishedWorkout }) {
         </div>
         <div className="card tile icon-tile">
           <RepeatIcon />
-          <span className="label">Reps</span>
+          <span className="label">{weighted ? 'Reps' : 'Exercises'}</span>
           <span className="value">
-            <CountUp value={workout.reps} />
+            <CountUp value={weighted ? workout.reps : workout.exerciseIds.length} />
           </span>
         </div>
         <div className="card tile icon-tile">
@@ -151,18 +145,15 @@ function Summary({ workout }: { workout: FinishedWorkout }) {
       </div>
 
       <div className="stack-sm" style={{ marginTop: 20 }}>
-        <button type="button" className="btn btn-block" onClick={share}>
-          Share <ShareIcon width={18} height={18} />
+        <button type="button" className="btn btn-block" onClick={() => setSharing(true)}>
+          Share my workout <ShareIcon width={18} height={18} />
         </button>
-        {shareState && (
-          <p className="muted small" role="status" style={{ textAlign: 'center' }}>
-            {shareState}
-          </p>
-        )}
         <button type="button" className="btn btn-secondary btn-block" onClick={() => navigate('/')}>
           Done
         </button>
       </div>
+
+      <ShareCardModal workout={sharing ? workout : null} onClose={() => setSharing(false)} />
     </div>
   )
 }

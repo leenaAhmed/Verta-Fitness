@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { InStatement, Row } from '@libsql/client'
-import { all, db } from '../../lib/db.js'
+import { all, db, first } from '../../lib/db.js'
 
 export interface SetInput {
   weightKg: number
@@ -87,6 +87,9 @@ export const listWorkouts = (userId: string, limit = -1) =>
     },
     toWorkout,
   )
+
+export const getWorkout = (userId: string, id: string) =>
+  first({ sql: 'SELECT * FROM workouts WHERE id = ? AND user_id = ?', args: [id, userId] }, toWorkout)
 
 /** All of the user's sets, optionally only for some exercises. Oldest first. */
 export function listSets(userId: string, exerciseIds?: string[]) {

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { exercisesApi } from '../../api/endpoints'
 import { useApi } from '../../hooks/useApi'
 import type { FilterValues } from './filters'
@@ -12,7 +13,7 @@ export default function ExerciseFiltersBar({
   const { data: options } = useApi(exercisesApi.filters)
   const set = (patch: Partial<FilterValues>) => onChange({ ...value, ...patch })
 
-  const select = (key: 'bodyPart' | 'equipment' | 'target', label: string, list: string[] = []) => (
+  const select = (key: 'bodyPart' | 'equipment' | 'target', label: string, list: string[] = [], extra?: ReactNode) => (
     <select
       className="input capitalize"
       aria-label={label}
@@ -20,6 +21,7 @@ export default function ExerciseFiltersBar({
       onChange={(e) => set({ [key]: e.target.value })}
     >
       <option value="">{label}: all</option>
+      {extra}
       {list.map((o) => (
         <option key={o} value={o}>
           {o}
@@ -40,7 +42,7 @@ export default function ExerciseFiltersBar({
       />
       {select('bodyPart', 'Body part', options?.bodyParts)}
       {select('target', 'Muscle', options?.targets)}
-      {select('equipment', 'Equipment', options?.equipment)}
+      {select('equipment', 'Equipment', options?.equipment, <option value="none">none (at home)</option>)}
     </div>
   )
 }

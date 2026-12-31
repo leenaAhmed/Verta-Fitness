@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import authRoutes from '../modules/auth/auth.routes.js'
+import challengesRoutes from '../modules/challenges/challenges.routes.js'
 import exercisesRoutes from '../modules/exercises/exercises.routes.js'
 import profileRoutes from '../modules/profile/profile.routes.js'
 import programsRoutes from '../modules/programs/programs.routes.js'
@@ -17,6 +18,7 @@ router.use('/profile', profileRoutes)
 router.use('/exercises', exercisesRoutes)
 router.use('/programs', programsRoutes)
 router.use('/workouts', workoutsRoutes)
+router.use('/challenges', challengesRoutes)
 router.use('/stats', statsRoutes)
 
 export default router

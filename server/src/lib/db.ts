@@ -96,6 +96,35 @@ CREATE TABLE IF NOT EXISTS workout_notes (
   created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_workout_notes_user_exercise ON workout_notes(user_id, exercise_id, created_at);
+
+CREATE TABLE IF NOT EXISTS challenges (
+  id         TEXT PRIMARY KEY,
+  owner_id   TEXT NOT NULL REFERENCES users(id),
+  name       TEXT NOT NULL,
+  metric     TEXT NOT NULL,
+  target     INTEGER NOT NULL,
+  starts_at  TEXT NOT NULL,
+  ends_at    TEXT NOT NULL,
+  code       TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_challenges_owner ON challenges(owner_id);
+
+CREATE TABLE IF NOT EXISTS challenge_members (
+  challenge_id TEXT NOT NULL REFERENCES challenges(id),
+  user_id      TEXT NOT NULL REFERENCES users(id),
+  joined_at    TEXT NOT NULL,
+  PRIMARY KEY (challenge_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_challenge_members_user ON challenge_members(user_id);
+
+CREATE TABLE IF NOT EXISTS challenge_cheers (
+  challenge_id TEXT NOT NULL REFERENCES challenges(id),
+  from_id      TEXT NOT NULL REFERENCES users(id),
+  to_id        TEXT NOT NULL REFERENCES users(id),
+  day          INTEGER NOT NULL,
+  PRIMARY KEY (challenge_id, from_id, to_id, day)
+);
 `
 
 export async function initDb() {

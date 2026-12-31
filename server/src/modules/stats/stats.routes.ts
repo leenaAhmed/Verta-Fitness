@@ -95,7 +95,6 @@ router.get('/', async (req, res) => {
         date: best.performedAt,
       }
     })
-    .filter((pb) => pb.weightKg > 0)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 8)
 

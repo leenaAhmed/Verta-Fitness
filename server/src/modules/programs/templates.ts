@@ -8,6 +8,7 @@ export interface TemplateExercise {
 export interface ProgramTemplate {
   id: string
   goal: Goal
+  place: 'gym' | 'home'
   name: string
   description: string
   days: { name: string; exercises: TemplateExercise[] }[]
@@ -20,6 +21,7 @@ export const templates: ProgramTemplate[] = [
   {
     id: 'muscle-ppl',
     goal: 'build_muscle',
+    place: 'gym',
     name: 'Push / Pull / Legs',
     description:
       'Three days a week. Each muscle group gets a focused session with moderate weight and 8–15 reps.',
@@ -61,6 +63,7 @@ export const templates: ProgramTemplate[] = [
   {
     id: 'strength-5x5',
     goal: 'get_stronger',
+    place: 'gym',
     name: 'Strength A / B',
     description:
       'Alternate days A and B, three times a week. Heavy compound lifts for 5 reps; add a little weight each week.',
@@ -88,6 +91,7 @@ export const templates: ProgramTemplate[] = [
   {
     id: 'fatloss-circuits',
     goal: 'lose_weight',
+    place: 'gym',
     name: 'Fat-burn circuits',
     description:
       'Three days a week. Move from one exercise to the next with little rest to keep your heart rate up.',
@@ -128,6 +132,7 @@ export const templates: ProgramTemplate[] = [
   {
     id: 'fit-fullbody',
     goal: 'stay_fit',
+    place: 'gym',
     name: 'Full-body basics',
     description:
       'Two or three days a week, alternating A and B. Simple dumbbell and bodyweight moves for overall fitness.',
@@ -151,6 +156,142 @@ export const templates: ProgramTemplate[] = [
           ex('0294', '3 sets × 12 reps, rest 45 s'),
           ex('0687', '3 sets × 20 reps, rest 45 s'),
           ex('2612', '5 min steady'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'home-muscle',
+    goal: 'build_muscle',
+    place: 'home',
+    name: 'Home muscle builder',
+    description:
+      'Three days a week at home, no equipment. Slow, controlled reps: stop when you have one or two left.',
+    days: [
+      {
+        name: 'Chest, shoulders, triceps',
+        exercises: [
+          ex('0662', '4 sets × 8–15 reps, rest 75 s'),
+          ex('0259', '3 sets × 8–12 reps, rest 75 s'),
+          ex('0699', '3 sets × 8–10 reps, rest 60 s'),
+          ex('1771', '3 sets × 10 reps, rest 60 s'),
+          ex('3699', '3 sets × 20 reps, rest 45 s'),
+        ],
+      },
+      {
+        name: 'Back and core',
+        exercises: [
+          ex('1352', '4 sets × 12–15 reps, rest 60 s'),
+          ex('3433', '3 sets × 20 reps, rest 45 s'),
+          ex('3669', '3 sets × 12 reps each side, rest 45 s'),
+          ex('3021', '3 sets × 12 reps, rest 45 s'),
+          ex('0872', '3 sets × 12 reps, rest 45 s'),
+        ],
+      },
+      {
+        name: 'Legs and glutes',
+        exercises: [
+          ex('2368', '4 sets × 10–12 reps each leg, rest 75 s'),
+          ex('3769', '3 sets × 12 reps each leg, rest 60 s'),
+          ex('3645', '3 sets × 12 reps each leg, rest 60 s'),
+          ex('0514', '3 sets × 12 reps, rest 60 s'),
+          ex('1373', '4 sets × 20 reps, rest 45 s'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'home-strength',
+    goal: 'get_stronger',
+    place: 'home',
+    name: 'Home strength',
+    description:
+      'Harder bodyweight moves for low reps, alternating A and B. When every set feels easy, slow it down or add reps.',
+    days: [
+      {
+        name: 'Day A',
+        exercises: [
+          ex('0283', '5 sets × 5–8 reps, rest 2 min'),
+          ex('1759', '4 sets × 5 reps each leg, rest 2 min'),
+          ex('3433', '4 sets × 20 reps, rest 60 s'),
+          ex('1387', '4 sets × 12 reps each leg, rest 60 s'),
+        ],
+      },
+      {
+        name: 'Day B',
+        exercises: [
+          ex('3294', '5 sets × 5 reps each side, rest 2 min'),
+          ex('2368', '4 sets × 10 reps each leg, rest 90 s'),
+          ex('3645', '4 sets × 10 reps each leg, rest 90 s'),
+          ex('0464', '3 sets × 12 reps, rest 60 s'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'home-burn',
+    goal: 'lose_weight',
+    place: 'home',
+    name: 'Home fat burn',
+    description:
+      'Three short circuits a week at home, no equipment. Little rest, so your heart rate stays up.',
+    days: [
+      {
+        name: 'Full-body circuit',
+        exercises: [
+          ex('3223', '3 rounds × 20 reps, rest 30 s'),
+          ex('0662', '3 rounds × 10 reps, rest 30 s'),
+          ex('3470', '3 rounds × 10 reps each leg, rest 30 s'),
+          ex('0630', '3 rounds × 30 reps, rest 30 s'),
+          ex('1160', '3 rounds × 8 reps, rest 60 s'),
+        ],
+      },
+      {
+        name: 'Legs and cardio',
+        exercises: [
+          ex('0514', '3 rounds × 15 reps, rest 30 s'),
+          ex('3361', '3 rounds × 20 reps, rest 30 s'),
+          ex('3769', '3 rounds × 10 reps each leg, rest 30 s'),
+          ex('3561', '3 rounds × 20 reps, rest 60 s'),
+        ],
+      },
+      {
+        name: 'Core burner',
+        exercises: [
+          ex('1471', '3 rounds × 8 reps, rest 30 s'),
+          ex('0274', '3 rounds × 15 reps, rest 30 s'),
+          ex('0687', '3 rounds × 20 reps, rest 30 s'),
+          ex('0003', '3 rounds × 30 reps, rest 30 s'),
+          ex('3699', '3 rounds × 20 reps, rest 60 s'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'home-basics',
+    goal: 'stay_fit',
+    place: 'home',
+    name: 'Home basics',
+    description:
+      'A gentle start at home, no equipment. Two or three days a week, alternating A and B.',
+    days: [
+      {
+        name: 'Day A',
+        exercises: [
+          ex('3211', '3 sets × 8–12 reps, rest 60 s'),
+          ex('3013', '3 sets × 15 reps, rest 45 s'),
+          ex('3470', '3 sets × 8 reps each leg, rest 60 s'),
+          ex('0276', '3 sets × 10 reps, rest 45 s'),
+        ],
+      },
+      {
+        name: 'Day B',
+        exercises: [
+          ex('2368', '3 sets × 8 reps each leg, rest 60 s'),
+          ex('1352', '3 sets × 12 reps, rest 45 s'),
+          ex('3239', '3 sets × 16 reps, rest 45 s'),
+          ex('1373', '3 sets × 15 reps, rest 45 s'),
+          ex('0274', '3 sets × 12 reps, rest 45 s'),
         ],
       },
     ],

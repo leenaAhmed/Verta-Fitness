@@ -16,9 +16,16 @@ async function deleteOldDemos(nowMs: number) {
   const args = [DEMO_PASSWORD_HASH, new Date(nowMs - DEMO_LIFETIME_MS).toISOString()]
   const oldDemos = 'SELECT id FROM users WHERE password_hash = ? AND created_at < ?'
   const theirPrograms = `SELECT id FROM programs WHERE user_id IN (${oldDemos})`
+  const theirChallenges = `SELECT id FROM challenges WHERE owner_id IN (${oldDemos})`
   const theirDays = `SELECT id FROM program_days WHERE program_id IN (${theirPrograms})`
   await db.batch(
     [
+      `DELETE FROM challenge_cheers WHERE challenge_id IN (${theirChallenges})`,
+      `DELETE FROM challenge_cheers WHERE from_id IN (${oldDemos})`,
+      `DELETE FROM challenge_cheers WHERE to_id IN (${oldDemos})`,
+      `DELETE FROM challenge_members WHERE challenge_id IN (${theirChallenges})`,
+      `DELETE FROM challenge_members WHERE user_id IN (${oldDemos})`,
+      `DELETE FROM challenges WHERE owner_id IN (${oldDemos})`,
       `DELETE FROM program_exercises WHERE day_id IN (${theirDays})`,
       `DELETE FROM program_days WHERE program_id IN (${theirPrograms})`,
       `DELETE FROM programs WHERE user_id IN (${oldDemos})`,

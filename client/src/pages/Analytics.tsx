@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { errorMessage } from '../api/client'
 import { statsApi, workoutsApi } from '../api/endpoints'
 import LoadAcrossYear from '../components/charts/LoadAcrossYear'
 import YearHeatmap from '../components/charts/YearHeatmap'
@@ -9,11 +10,14 @@ import WeightChart from '../components/charts/WeightChart'
 import ExerciseMedia from '../components/exercises/ExerciseMedia'
 import CountUp from '../components/CountUp'
 import LogWeightForm from '../components/LogWeightForm'
+import { ShareIcon } from '../components/icons'
 import Spinner from '../components/Spinner'
+import ShareCardModal from '../components/workout/ShareCardModal'
 import { useUser } from '../hooks/useAuth'
 import { useApi } from '../hooks/useApi'
-import type { Goal } from '../types'
-import { formatDate, formatDuration, formatNumber, goalLabel, localDayKey } from '../utils/format'
+import type { FinishedWorkout, Goal } from '../types'
+import { toast } from '../utils/dialogs'
+import { formatDate, formatDuration, formatNumber, formatSet, goalLabel, localDayKey } from '../utils/format'
 
 /** Whether a weight change is progress depends on the goal. */
 function weightDeltaIsGood(goal: Goal | null, change: number) {
@@ -31,6 +35,20 @@ export default function Analytics() {
   const dayKeys = new Set(
     (gymDays.data ?? []).filter((t) => new Date(t).getFullYear() === year).map((t) => localDayKey(t)),
   )
+
+  const [sharing, setSharing] = useState<FinishedWorkout | null>(null)
+  const [opening, setOpening] = useState<string | null>(null)
+
+  async function openShare(id: string) {
+    setOpening(id)
+    try {
+      setSharing(await workoutsApi.get(id))
+    } catch (err) {
+      toast(errorMessage(err))
+    } finally {
+      setOpening(null)
+    }
+  }
 
   if (error) return <p className="form-error">{error}</p>
   if (!stats) return <Spinner />
@@ -106,7 +124,7 @@ export default function Analytics() {
 
       <div className="card">
         <div className="card-title">
-          <h3>Gym days</h3>
+          <h3>Workout days</h3>
           <p>
             <strong style={{ color: 'var(--accent)', fontSize: '1.1rem' }}>{dayKeys.size}</strong> in {year}
           </p>
@@ -125,7 +143,7 @@ export default function Analytics() {
         <div className="card">
           <div className="card-title">
             <h3>Personal bests</h3>
-            <p>heaviest set per exercise</p>
+            <p>best set per exercise</p>
           </div>
           <div className="list-rows">
             {training.personalBests.map((pb) => (
@@ -144,7 +162,7 @@ export default function Analytics() {
                   </div>
                 </div>
                 <strong style={{ whiteSpace: 'nowrap' }}>
-                  {formatNumber(pb.weightKg)} kg × {pb.reps}
+                  {formatSet(pb)}
                 </strong>
               </div>
             ))}
@@ -196,19 +214,27 @@ export default function Analytics() {
                     <strong>{w.dayName}</strong>
                     <div className="muted small">
                       {w.programName} · {formatDate(w.finishedAt)}
+                      <br />
+                      {formatDuration(w.durationMin)} · {w.exerciseCount} {w.exerciseCount === 1 ? 'exercise' : 'exercises'}
                     </div>
                   </div>
-                  <div className="muted small" style={{ textAlign: 'right' }}>
-                    {formatDuration(w.durationMin)}
-                    <br />
-                    {w.exerciseCount} exercises
-                  </div>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Share ${w.dayName}, ${formatDate(w.finishedAt)}`}
+                    disabled={opening !== null}
+                    onClick={() => openShare(w.id)}
+                  >
+                    <ShareIcon />
+                  </button>
                 </div>
               ))}
             </div>
           )}
         </div>
       </div>
+
+      <ShareCardModal workout={sharing} onClose={() => setSharing(null)} />
     </section>
   )
 }

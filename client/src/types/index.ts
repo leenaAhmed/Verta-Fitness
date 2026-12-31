@@ -76,6 +76,7 @@ export interface Program {
 export interface ProgramTemplate {
   id: string
   goal: Goal
+  place: 'gym' | 'home'
   name: string
   description: string
   days: ProgramDay[]
@@ -98,6 +99,44 @@ export interface Workout {
   durationMin: number
 }
 
+export type ChallengeMetric = 'gym_days' | 'minutes' | 'volume'
+
+export interface ChallengeInput {
+  name: string
+  metric: ChallengeMetric
+  target: number
+  days: number
+  startsAt: string
+}
+
+export interface ChallengeMember {
+  userId: string
+  name: string
+  progress: number
+  trainedToday: boolean
+  cheers: number
+  /** Cheered by the signed-in user today. */
+  cheeredByMe: boolean
+}
+
+export interface Challenge {
+  id: string
+  ownerId: string
+  name: string
+  metric: ChallengeMetric
+  target: number
+  startsAt: string
+  endsAt: string
+  code: string
+  /** Best progress first. */
+  members: ChallengeMember[]
+}
+
+export interface ChallengeInvite extends Pick<Challenge, 'name' | 'metric' | 'target' | 'startsAt' | 'endsAt'> {
+  ownerName: string
+  memberCount: number
+}
+
 export interface PersonalRecord {
   exerciseId: string
   name: string
@@ -112,6 +151,8 @@ export interface FinishedWorkout extends Workout {
   volumeKg: number
   kcal: number
   records: PersonalRecord[]
+  /** Every exercise can be done at home without equipment. */
+  noEquipment: boolean
   muscles: { primary: string[]; secondary: string[] }
 }
 

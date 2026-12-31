@@ -6,12 +6,14 @@ import {
   exercises,
   filterOptions,
   getExercise,
+  needsNoEquipment,
   toSummary,
 } from './exercises.data.js'
 
 const querySchema = z.object({
   q: z.string().trim().optional(),
   bodyPart: z.string().optional(),
+  /** An equipment name, or "none" for moves that can be done at home. */
   equipment: z.string().optional(),
   target: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(30),
@@ -27,7 +29,7 @@ router.get('/', (req, res) => {
   const matches = exercises.filter(
     (e) =>
       (!bodyPart || e.bodyPart === bodyPart) &&
-      (!equipment || e.equipment === equipment) &&
+      (!equipment || (equipment === 'none' ? needsNoEquipment(e) : e.equipment === equipment)) &&
       (!target || e.target === target) &&
       words.every((w) => e.name.includes(w) || e.target.includes(w)),
   )

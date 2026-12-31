@@ -616,6 +616,11 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .hero .label { line-height: 1.3; padding-bottom: 6px; }
 .icon-tile > svg { width: 20px; height: 20px; color: var(--accent); margin-bottom: 4px; }
 
+/* Share card */
+.share-preview { display: block; width: min(100%, 250px); aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 18px; background: var(--surface-2); box-shadow: var(--float-shadow); }
+.share-modal .chips { margin: 0; padding: 0; }
+.share-modal .chip { text-transform: none; }
+
 /* Body map */
 .body-map svg { display: block; width: min(100%, 320px); margin: 0 auto; }
 .body-base { fill: var(--body-base); stroke: var(--surface); stroke-width: 0.9; }
@@ -640,6 +645,12 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   50% { filter: drop-shadow(0 0 4px var(--accent)); transform: scale(1.35); }
 }
 @media (prefers-reduced-motion: reduce) { .hm-day.today { animation: none; } }
+
+/* Two-way switch */
+.segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-3); }
+.segmented button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 999px; background: none; color: var(--text-2); font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.segmented button[aria-pressed='true'] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(27, 46, 34, 0.14); }
+.segmented svg { width: 20px; height: 20px; }
 
 /* Load across the year */
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
@@ -694,6 +705,45 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .auth-page { background: radial-gradient(circle at 12% 12%, var(--accent-soft), transparent 45%), radial-gradient(circle at 90% 88%, var(--warm-soft), transparent 45%); }
 .spinner { gap: 12px; }
 .spinner::before { content: ''; width: 34px; height: 34px; border: 3px solid var(--surface-3); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+/* ---------- Challenges ---------- */
+.ch-card { display: flex; flex-direction: column; gap: 12px; color: var(--text); text-decoration: none; }
+.ch-card .tag { margin: 0; }
+.ch-bar { height: 10px; border-radius: 10px; background: var(--surface-3); overflow: hidden; }
+.ch-bar i { display: block; height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--accent), var(--sage)); transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.avatar { display: inline-grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; font-weight: 700; }
+.avatar.tone-0 { background: var(--accent-soft); color: var(--accent); }
+.avatar.tone-1 { background: var(--warm-soft); color: var(--warm); }
+.avatar.tone-2 { background: var(--sun-soft); color: #7a5200; }
+.avatar.tone-3 { background: var(--sky-soft); color: #1f5a78; }
+.avatars { display: flex; align-items: center; gap: 6px; }
+.avatars .avatar { width: 30px; height: 30px; font-size: 0.8rem; border: 2px solid var(--surface); }
+.avatars .avatar + .avatar { margin-left: -14px; }
+.ch-rank { color: var(--warm); font-size: 1.05rem; }
+.ch-empty svg { width: 44px; height: 44px; margin: 0 auto 10px; color: var(--accent); }
+.ch-empty .btn { margin-top: 16px; }
+.ch-code-input { text-transform: uppercase; }
+.ch-code-input::placeholder { text-transform: none; }
+.ch-total { margin-top: 14px; color: rgba(255, 255, 255, 0.92); }
+.ch-total strong { font-size: 1.35rem; }
+.ch-board { list-style: none; margin: 0 -8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ch-board li { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: var(--radius-sm); }
+.ch-board li.me { background: var(--accent-soft); }
+.ch-board .ch-bar { height: 8px; margin: 6px 0 4px; }
+.ch-place { width: 20px; flex: none; text-align: center; font-weight: 700; color: var(--text-2); }
+.ch-place.first { color: var(--warm); font-size: 1.2rem; }
+.ch-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ch-name span { white-space: nowrap; }
+.ch-cheer.on { opacity: 1; border-color: transparent; background: var(--warm-soft); color: var(--warm); }
+.ch-cheer.on svg { fill: currentColor; animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
+.ch-remove { width: 28px; height: 28px; border: 0; background: none; color: var(--text-2); }
+.ch-remove svg { width: 14px; height: 14px; }
+.ch-invite { text-align: center; }
+.ch-code { padding: 12px; border-radius: var(--radius-sm); background: var(--surface-2); font-family: var(--mono); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.18em; user-select: all; -webkit-user-select: all; }
+.ch-join { text-align: center; }
+.ch-join h1 { margin: 6px 0 10px; overflow-wrap: anywhere; }
+.ch-join .tags { justify-content: center; }
+@media (max-width: 400px) { .tabbar a { font-size: 0.66rem; } }
 
 /* ---------- Motion ----------
    Entrances fill backwards only, so no transform stays behind: a lingering one

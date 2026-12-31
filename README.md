@@ -22,10 +22,18 @@ React + Vite client, Express API, SQLite database.
   part, muscle and equipment. Tap the animation to see it full size.
 - **Programs**: ready-made programs suggested for the user's goal, or build your own:
   days, exercises, sets/reps notes (e.g. "4 sets × 8 reps, rest 90 s") and reordering.
+- **At home**: a program for each goal that needs no equipment, and an Equipment filter
+  ("none (at home)") for building your own.
 - **Workout mode** (full screen): a strip of exercise thumbnails, one exercise at a time
   with its animation, kg/reps per set with a ✓ per set, the previous workout's numbers and
   your best set, and a rest timer. The workout in progress is kept on the device, so it
   survives closing the app ("Workout restored"), and a floating bar leads back to it.
+- **Share card**: a story-size image of a finished workout (muscles, volume or reps, new
+  record) with a caption, sent through the share sheet. Older workouts can be shared from
+  Analytics. It is drawn on the device; nothing is uploaded.
+- **Challenges**: a shared goal (workout days, minutes or volume) for up to 20 friends, joined with
+  an invite link or code. Finished workouts count by themselves; there is a leaderboard and
+  a daily cheer. Members see only each other's name and progress in the challenge.
 - **Analytics**: weight trend, BMI, workouts per week, weekly streak, time trained,
   volume lifted (kg × reps), personal bests and muscles trained.
 - **iPhone app**: light, mobile-first UI with a bottom tab bar; installable from Safari
@@ -54,7 +62,7 @@ GYM/
         ├── config/         # env vars
         ├── lib/            # SQLite client + schema, HTTP helpers
         ├── middleware/     # auth, error handling
-        ├── modules/        # auth, demo, profile, exercises, programs, workouts, stats
+        ├── modules/        # auth, challenges, demo, profile, exercises, programs, workouts, stats
         └── routes/         # mounts all module routers under /api
 ```
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { programsApi } from '../api/endpoints'
-import { ChevronRightIcon, MoreIcon, PlusIcon } from '../components/icons'
+import { ChevronRightIcon, DumbbellIcon, HomeIcon, MoreIcon, PlusIcon } from '../components/icons'
 import MiniThumbs from '../components/programs/MiniThumbs'
 import Spinner from '../components/Spinner'
 import { useUser } from '../hooks/useAuth'
@@ -19,11 +19,12 @@ export default function Training() {
   const programs = useApi(programsApi.list)
   const templates = useApi(() => programsApi.templates(), [])
   const { start, startingDay, error: startError } = useStartWorkout()
+  const [place, setPlace] = useState<'gym' | 'home'>('gym')
   const [showAllGoals, setShowAllGoals] = useState(false)
   const [adopting, setAdopting] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const suggested = (templates.data ?? []).filter((t) => showAllGoals || t.goal === user.goal)
+  const suggested = (templates.data ?? []).filter((t) => t.place === place && (showAllGoals || t.goal === user.goal))
 
   async function adopt(t: ProgramTemplate) {
     setAdopting(t.id)
@@ -117,6 +118,15 @@ export default function Training() {
             {showAllGoals ? 'Only my goal' : 'Show all'}
           </button>
         </div>
+        <div className="segmented" role="group" aria-label="Where you train">
+          <button type="button" aria-pressed={place === 'gym'} onClick={() => setPlace('gym')}>
+            <DumbbellIcon /> At the gym
+          </button>
+          <button type="button" aria-pressed={place === 'home'} onClick={() => setPlace('home')}>
+            <HomeIcon /> At home
+          </button>
+        </div>
+        {place === 'home' && <p className="muted small">No equipment needed, just some floor space.</p>}
         <div className="grid grid-2">
           {suggested.map((t) => (
             <article key={t.id} className="card program-card">
