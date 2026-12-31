@@ -5,7 +5,6 @@ import { workoutsApi } from '../api/endpoints'
 import ExerciseMedia from '../components/exercises/ExerciseMedia'
 import ExerciseModal from '../components/exercises/ExerciseModal'
 import { CheckIcon, ChevronLeftIcon, CloseIcon, InfoIcon, RestoreIcon } from '../components/icons'
-import AlertDialog from '../components/AlertDialog'
 import { Lightbox } from '../components/Modal'
 import RestBar from '../components/workout/RestBar'
 import SessionComplete from '../components/workout/SessionComplete'
@@ -20,6 +19,7 @@ import {
   type ActiveWorkout,
   type SetEntry,
 } from '../utils/activeWorkout'
+import { ask, toast } from '../utils/dialogs'
 import { formatClock, formatNumber, formatShortDate } from '../utils/format'
 
 /** Keeps only digits and one decimal point (a comma counts as a point). */
@@ -54,7 +54,6 @@ export default function WorkoutMode() {
   const [error, setError] = useState<string | null>(null)
   // The set being edited; by default the first set that is not done yet.
   const [editing, setEditing] = useState<{ ex: number; set: number } | null>(null)
-  const [alert, setAlert] = useState<{ title: string; message: string } | null>(null)
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500)
@@ -83,7 +82,7 @@ export default function WorkoutMode() {
     const set = ex.sets[setIndex]
     const needsWeight = !weightOptional(ex)
     if (!(Number(set.reps) >= 1) || (needsWeight && set.weight === '')) {
-      setAlert({
+      void ask({
         title: 'Enter the set first',
         message: needsWeight ? 'Pick the weight and reps you did.' : 'Enter the reps you did.',
       })
@@ -148,11 +147,20 @@ export default function WorkoutMode() {
   async function finish() {
     const exercises = finishedSets(workout!)
     if (!exercises.length) {
-      setError('Tick at least one set (the ✓ button) before finishing.')
+      void ask({ title: 'No sets to save yet', message: 'Tick at least one set with the ✓ button, then finish.' })
       return
     }
     const setCount = exercises.reduce((n, e) => n + e.sets.length, 0)
-    if (!confirm(`Finish workout and save ${setCount} ${setCount === 1 ? 'set' : 'sets'}?`)) return
+    const left = allSets.length - doneSets
+    const choice = await ask({
+      title: 'Finish workout?',
+      message:
+        `${setCount} ${setCount === 1 ? 'set' : 'sets'} will be saved.` +
+        (left > 0 ? ` ${left} ${left === 1 ? 'set isn’t' : 'sets aren’t'} ticked and won’t be saved.` : ''),
+      actions: [{ value: 'finish', label: 'Finish and save' }],
+      cancelLabel: 'Keep training',
+    })
+    if (!choice) return
     setSaving(true)
     setError(null)
     try {
@@ -172,10 +180,17 @@ export default function WorkoutMode() {
     }
   }
 
-  function discard() {
-    if (!confirm('Discard this workout? Nothing will be saved.')) return
+  async function discard() {
+    const choice = await ask({
+      title: 'Discard this workout?',
+      message: 'The sets you logged in it will be lost.',
+      actions: [{ value: 'discard', label: 'Discard workout', destructive: true }],
+      cancelLabel: 'Keep training',
+    })
+    if (!choice) return
     activeWorkout.clear()
     navigate('/', { replace: true })
+    toast('Workout discarded')
   }
 
   const best = ex.history.best
@@ -362,7 +377,6 @@ export default function WorkoutMode() {
 
       {restLeft !== null && <RestBar left={restLeft} onChange={changeRest} />}
 
-      <AlertDialog alert={alert} onClose={() => setAlert(null)} />
       <Lightbox src={zoomed ? ex.gifUrl : null} alt={`How to do ${ex.name}`} onClose={() => setZoomed(false)} />
       <ExerciseModal exerciseId={howTo ? ex.exerciseId : null} notes={ex.notes} onClose={() => setHowTo(false)} />
     </div>

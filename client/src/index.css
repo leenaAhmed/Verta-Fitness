@@ -572,8 +572,15 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .alert-dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .alert-dialog h3 { font-size: 1.35rem; padding: 0 6px; }
 .alert-dialog p { margin-top: 8px; padding: 0 6px; color: var(--text-2); font-size: 1.05rem; }
-.alert-ok { width: 100%; min-height: 56px; margin-top: 22px; border: 0; border-radius: 999px; background: var(--alert-btn); color: var(--text); font-size: 1.15rem; font-weight: 600; cursor: pointer; }
-.alert-ok:hover { background: var(--alert-btn-hover); }
+.alert-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.alert-btn { width: 100%; min-height: 54px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--alert-btn); color: var(--text); font-size: 1.08rem; font-weight: 600; cursor: pointer; }
+.alert-btn:hover { background: var(--alert-btn-hover); }
+.alert-btn.main, .alert-btn.main:hover { background: var(--accent); color: var(--accent-ink); }
+.alert-btn.destructive, .alert-btn.destructive:hover { background: var(--danger-soft); color: var(--danger); }
+
+/* Short "this changed" message at the top of the screen */
+.toast-region { position: fixed; z-index: 50; top: calc(var(--safe-top) + 12px); left: 16px; right: 16px; display: flex; justify-content: center; pointer-events: none; }
+.toast { max-width: 100%; padding: 13px 22px; border-radius: 999px; background: var(--text); color: var(--bg); box-shadow: var(--float-shadow); font-weight: 600; font-size: 0.95rem; animation: drop-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 
 /* ---------- Set rows: only the current set is editable ---------- */
 .sets-row .cell {
@@ -715,7 +722,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .chart .column { transform-box: fill-box; transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .body-map .body-main { animation: muscle 2.2s ease-in-out infinite; }
 .day-row svg.chev { transition: transform 0.2s; }
-.btn:active:not(:disabled), .icon-btn:active:not(:disabled), .choice:active, .chip:active, .exercise-card:active, .set-check:active { transform: scale(0.95); }
+.btn:active:not(:disabled), .alert-btn:active, .icon-btn:active:not(:disabled), .choice:active, .chip:active, .exercise-card:active, .set-check:active { transform: scale(0.95); }
 .day-row:active:not(:disabled) svg.chev { transform: translateX(4px); }
 @media (hover: hover) {
   .exercise-card:hover { transform: translateY(-3px); box-shadow: var(--float-shadow); }
@@ -729,6 +736,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(28px); } }
 @keyframes float-up { from { opacity: 0; transform: translateY(60px); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-40px); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.7); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes grow { from { transform: scaleY(0); } }

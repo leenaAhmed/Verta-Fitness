@@ -9,6 +9,7 @@ import { DownIcon, PlusIcon, TrashIcon, UpIcon } from '../components/icons'
 import ExerciseRow from '../components/programs/ExerciseRow'
 import Spinner from '../components/Spinner'
 import type { ExerciseSummary, Program } from '../types'
+import { ask, toast } from '../utils/dialogs'
 
 interface DraftExercise {
   key: string
@@ -84,6 +85,20 @@ export default function ProgramEditor() {
     }))
   }
 
+  async function removeDay(day: DraftDay) {
+    const count = day.exercises.length
+    if (count > 0) {
+      const choice = await ask({
+        title: 'Delete this day?',
+        message: `“${day.name}” and its ${count === 1 ? 'exercise' : `${count} exercises`} will be removed when you save the program.`,
+        actions: [{ value: 'delete', label: 'Delete day', destructive: true }],
+        cancelLabel: 'Keep it',
+      })
+      if (!choice) return
+    }
+    setDays((ds) => ds.filter((d) => d.key !== day.key))
+  }
+
   async function save(e: FormEvent) {
     e.preventDefault()
     setSaving(true)
@@ -99,6 +114,7 @@ export default function ProgramEditor() {
     try {
       const program = id ? await programsApi.update(id, input) : await programsApi.create(input)
       navigate(`/programs/${program.id}`, { replace: true })
+      toast('Program saved')
     } catch (err) {
       setError(errorMessage(err))
       setSaving(false)
@@ -185,10 +201,7 @@ export default function ProgramEditor() {
                 className="icon-btn"
                 aria-label="Delete day"
                 disabled={days.length === 1}
-                onClick={() =>
-                  (day.exercises.length === 0 || confirm(`Delete "${day.name}" and its exercises?`)) &&
-                  setDays((ds) => ds.filter((d) => d.key !== day.key))
-                }
+                onClick={() => removeDay(day)}
               >
                 <TrashIcon />
               </button>

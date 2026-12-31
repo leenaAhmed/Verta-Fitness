@@ -10,6 +10,7 @@ import { useApi } from '../hooks/useApi'
 import { useStartWorkout } from '../hooks/useStartWorkout'
 import type { ProgramTemplate } from '../types'
 import { useActiveWorkout } from '../utils/activeWorkout'
+import { toast } from '../utils/dialogs'
 import { goalLabel } from '../utils/format'
 
 export default function Training() {
@@ -30,6 +31,7 @@ export default function Training() {
     try {
       await programsApi.useTemplate(t.id)
       programs.reload()
+      toast(`${t.name} added to your plan`)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       setError(errorMessage(err))

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import type { Program } from '../types'
 import { activeWorkout, startWorkout } from '../utils/activeWorkout'
+import { ask } from '../utils/dialogs'
 import { useUser } from './useAuth'
 
 /** Starts (or resumes) a workout for a program day and opens workout mode. */
@@ -20,10 +21,16 @@ export function useStartWorkout() {
         return
       }
       const day = program.days.find((d) => d.id === dayId)
-      const ok = confirm(
-        `You have a workout in progress (${current.dayName}). Discard it and start ${day?.name ?? 'this day'}?`,
-      )
-      if (!ok) return
+      const choice = await ask({
+        title: 'You have a workout in progress',
+        message: `${current.dayName} isn’t finished yet. Starting ${day?.name ?? 'this day'} discards what you logged in it.`,
+        actions: [
+          { value: 'resume', label: 'Resume my workout' },
+          { value: 'start', label: 'Discard it and start new', destructive: true },
+        ],
+      })
+      if (choice === 'resume') navigate('/workout')
+      if (choice !== 'start') return
     }
     setStartingDay(dayId)
     setError(null)

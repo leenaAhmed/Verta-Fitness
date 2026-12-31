@@ -8,6 +8,7 @@ import Spinner from '../components/Spinner'
 import { useApi } from '../hooks/useApi'
 import { useStartWorkout } from '../hooks/useStartWorkout'
 import type { ProgramExercise } from '../types'
+import { ask, toast } from '../utils/dialogs'
 import { goalLabel } from '../utils/format'
 
 export default function ProgramView() {
@@ -19,10 +20,18 @@ export default function ProgramView() {
   const { start, startingDay, error: startError } = useStartWorkout()
 
   async function remove() {
-    if (!program || !confirm(`Delete "${program.name}"? This cannot be undone.`)) return
+    if (!program) return
+    const choice = await ask({
+      title: 'Delete this program?',
+      message: `“${program.name}” and its days will be removed. Workouts you already finished stay in your progress.`,
+      actions: [{ value: 'delete', label: 'Delete program', destructive: true }],
+      cancelLabel: 'Keep it',
+    })
+    if (!choice) return
     try {
       await programsApi.remove(program.id)
       navigate('/', { replace: true })
+      toast('Program deleted')
     } catch (err) {
       setDeleteError(errorMessage(err))
     }
